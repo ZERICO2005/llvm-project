@@ -72,7 +72,7 @@ define double @returned_snan() {
 ; CHECK-NEXT:    ret double +snan(0x1)
 ;
   call void @unknown()
-  ret double 0x7FF0000000000001
+  ret double f0x7FF0000000000001
 }
 
 define double @returned_qnan() {
@@ -521,7 +521,7 @@ define half @fcmp_assume_issubnormal_callsite_arg_return(half %arg) {
 ;
 entry:
   %fabs = call half @llvm.fabs.f16(half %arg)
-  %is.subnormal = fcmp olt half %fabs, 0xH0400
+  %is.subnormal = fcmp olt half %fabs, f0x0400
   call void @llvm.assume(i1 %is.subnormal)
   call void @extern.use.f16(half %arg)
   ret half %arg
@@ -539,7 +539,7 @@ define half @fcmp_assume_not_inf_after_call(half %arg) {
 ;
 entry:
   call void @extern.use.f16(half %arg)
-  %not.inf = fcmp oeq half %arg, 0xH7C00
+  %not.inf = fcmp oeq half %arg, f0x7C00
   call void @llvm.assume(i1 %not.inf)
   ret half %arg
 }
@@ -559,10 +559,10 @@ define half @fcmp_assume2_callsite_arg_return(half %arg) {
 ;
 entry:
   %fabs = call half @llvm.fabs.f16(half %arg)
-  %not.subnormal.or.zero = fcmp oge half %fabs, 0xH0400
+  %not.subnormal.or.zero = fcmp oge half %fabs, f0x0400
   call void @llvm.assume(i1 %not.subnormal.or.zero)
 
-  %not.inf = fcmp one half %arg, 0xH7C00
+  %not.inf = fcmp one half %arg, f0x7C00
   call void @llvm.assume(i1 %not.inf)
 
   call void @extern.use.f16(half %arg)
@@ -605,7 +605,7 @@ entry:
   %fabs = call half @llvm.fabs.f16(half %arg)
   %unrelated.fabs = fcmp one half %fabs, 0.0
   call void @llvm.assume(i1 %unrelated.fabs)
-  %is.subnormal = fcmp olt half %fabs, 0xH0400
+  %is.subnormal = fcmp olt half %fabs, f0x0400
   call void @llvm.assume(i1 %is.subnormal)
   call void @extern.use.f16(half %arg)
   call void @extern.use.f16(half %fabs)
@@ -631,13 +631,13 @@ entry:
 
   %fabs = call half @llvm.fabs.f16(half %arg)
 
-  %one.inf = fcmp one half %arg, 0xH7C00
+  %one.inf = fcmp one half %arg, f0x7C00
   call void @llvm.assume(i1 %one.inf)
 
   %unrelated.fabs = fcmp oeq half %fabs, 0.0
   call void @llvm.assume(i1 %unrelated.fabs)
 
-  %is.subnormal = fcmp olt half %fabs, 0xH0400
+  %is.subnormal = fcmp olt half %fabs, f0x0400
   call void @llvm.assume(i1 %is.subnormal)
   call void @extern.use.f16(half %arg)
   call void @extern.use.f16(half %fabs)

@@ -230,7 +230,7 @@ define fp128 @canonicalize_ieee_f128(fp128 %x) #0 {
 ; CHECK-NEXT:    ret fp128 [[X]]
 ;
   %hard.canonical = call fp128 @llvm.canonicalize.f128(fp128 %x)
-  %ord = fcmp ord fp128 %x, 0xL00000000000000000000000000000000
+  %ord = fcmp ord fp128 %x, f0x00000000000000000000000000000000
   %x.canon = select i1 %ord, fp128 %hard.canonical, fp128 %x
   ret fp128 %x.canon
 }
@@ -426,7 +426,7 @@ define x86_fp80 @ignore_x86_fp80(x86_fp80 %x) #0 {
 ; CHECK-NEXT:    ret x86_fp80 [[X_CANON]]
 ;
   %hard.canonical = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 %x)
-  %ord = fcmp ord x86_fp80 %x, 0xK00000000000000000000
+  %ord = fcmp ord x86_fp80 %x, f0x00000000000000000000
   %x.canon = select i1 %ord, x86_fp80 %hard.canonical, x86_fp80 %x
   ret x86_fp80 %x.canon
 }
@@ -440,7 +440,7 @@ define ppc_fp128 @ignore_ppc_fp128(ppc_fp128 %x) #0 {
 ; CHECK-NEXT:    ret ppc_fp128 [[X_CANON]]
 ;
   %hard.canonical = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 %x)
-  %ord = fcmp ord ppc_fp128 %x, 0xM00000000000000000000000000000000
+  %ord = fcmp ord ppc_fp128 %x, f0x00000000000000000000000000000000
   %x.canon = select i1 %ord, ppc_fp128 %hard.canonical, ppc_fp128 %x
   ret ppc_fp128 %x.canon
 }
@@ -669,7 +669,7 @@ define x86_fp80 @independent_hands_canonicalize_ieee_0_x86_fp80(x86_fp80 noundef
 ; CHECK-NEXT:    ret x86_fp80 [[X_CANON]]
 ;
   %hard.canonical = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 %x)
-  %ord = fcmp ord x86_fp80 %x, 0xK00000000000000000000
+  %ord = fcmp ord x86_fp80 %x, f0x00000000000000000000
   %x.canon = select i1 %ord, x86_fp80 %hard.canonical, x86_fp80 %y
   ret x86_fp80 %x.canon
 }
@@ -682,8 +682,8 @@ define x86_fp80 @independent_hands_fdiv_ieee_0_x86_fp80(x86_fp80 noundef %x, x86
 ; CHECK-NEXT:    [[SEL:%.*]] = select i1 [[ORD]], x86_fp80 [[Y]], x86_fp80 [[RCP]]
 ; CHECK-NEXT:    ret x86_fp80 [[SEL]]
 ;
-  %rcp = fdiv x86_fp80 0xK3FFF8000000000000000, %x
-  %ord = fcmp ord x86_fp80 %x, 0xK00000000000000000000
+  %rcp = fdiv x86_fp80 f0x3FFF8000000000000000, %x
+  %ord = fcmp ord x86_fp80 %x, f0x00000000000000000000
   %sel = select i1 %ord, x86_fp80 %y, x86_fp80 %rcp
   ret x86_fp80 %sel
 }

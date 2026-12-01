@@ -13,7 +13,7 @@ define double @test_sinh_ln2() {
 ; CHECK-LABEL: define double @test_sinh_ln2() {
 ; CHECK-NEXT:    ret double 7.500000e-01
 ;
-  %res = call double @llvm.sinh.f64(double 0x3fe62e42fefa39ef)
+  %res = call double @llvm.sinh.f64(double f0x3FE62E42FEFA39EF)
   ret double %res
 }
 
@@ -55,7 +55,7 @@ define double @test_sinh_snan() {
 ; CHECK-NEXT:    [[RES:%.*]] = call double @llvm.sinh.f64(double +snan(0x1))
 ; CHECK-NEXT:    ret double [[RES]]
 ;
-  %res = call double @llvm.sinh.f64(double 0x7ff0000000000001)
+  %res = call double @llvm.sinh.f64(double f0x7FF0000000000001)
   ret double %res
 }
 
@@ -98,7 +98,7 @@ define double @test_cosh_ln2() {
 ; CHECK-LABEL: define double @test_cosh_ln2() {
 ; CHECK-NEXT:    ret double 1.250000e+00
 ;
-  %res = call double @llvm.cosh.f64(double 0x3fe62e42fefa39ef)
+  %res = call double @llvm.cosh.f64(double f0x3FE62E42FEFA39EF)
   ret double %res
 }
 
@@ -140,7 +140,7 @@ define double @test_cosh_snan() {
 ; CHECK-NEXT:    [[RES:%.*]] = call double @llvm.cosh.f64(double +snan(0x1))
 ; CHECK-NEXT:    ret double [[RES]]
 ;
-  %res = call double @llvm.cosh.f64(double 0x7ff0000000000001)
+  %res = call double @llvm.cosh.f64(double f0x7FF0000000000001)
   ret double %res
 }
 

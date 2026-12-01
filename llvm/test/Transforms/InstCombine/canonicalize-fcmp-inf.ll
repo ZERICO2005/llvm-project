@@ -7,7 +7,7 @@ define i1 @olt_pinf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp one half [[X]], +inf
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp olt half %x, 0xH7c00
+  %cmp = fcmp olt half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -17,7 +17,7 @@ define i1 @ole_pinf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp ord half [[X]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp ole half %x, 0xH7c00
+  %cmp = fcmp ole half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -26,7 +26,7 @@ define i1 @ogt_pinf(half %x) {
 ; CHECK-SAME: half [[X:%.*]]) {
 ; CHECK-NEXT:    ret i1 false
 ;
-  %cmp = fcmp ogt half %x, 0xH7c00
+  %cmp = fcmp ogt half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -36,7 +36,7 @@ define i1 @oge_pinf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp oeq half [[X]], +inf
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp oge half %x, 0xH7c00
+  %cmp = fcmp oge half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -46,7 +46,7 @@ define i1 @ult_pinf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp une half [[X]], +inf
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp ult half %x, 0xH7c00
+  %cmp = fcmp ult half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -55,7 +55,7 @@ define i1 @ule_pinf(half %x) {
 ; CHECK-SAME: half [[X:%.*]]) {
 ; CHECK-NEXT:    ret i1 true
 ;
-  %cmp = fcmp ule half %x, 0xH7c00
+  %cmp = fcmp ule half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -65,7 +65,7 @@ define i1 @ugt_pinf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp uno half [[X]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp ugt half %x, 0xH7c00
+  %cmp = fcmp ugt half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -75,7 +75,7 @@ define i1 @uge_pinf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp ueq half [[X]], +inf
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp uge half %x, 0xH7c00
+  %cmp = fcmp uge half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -84,7 +84,7 @@ define i1 @olt_ninf(half %x) {
 ; CHECK-SAME: half [[X:%.*]]) {
 ; CHECK-NEXT:    ret i1 false
 ;
-  %cmp = fcmp olt half %x, 0xHfc00
+  %cmp = fcmp olt half %x, f0xFC00
   ret i1 %cmp
 }
 
@@ -94,7 +94,7 @@ define i1 @ole_ninf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp oeq half [[X]], -inf
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp ole half %x, 0xHfc00
+  %cmp = fcmp ole half %x, f0xFC00
   ret i1 %cmp
 }
 
@@ -104,7 +104,7 @@ define i1 @ogt_ninf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp one half [[X]], -inf
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp ogt half %x, 0xHfc00
+  %cmp = fcmp ogt half %x, f0xFC00
   ret i1 %cmp
 }
 
@@ -114,7 +114,7 @@ define i1 @oge_ninf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp ord half [[X]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp oge half %x, 0xHfc00
+  %cmp = fcmp oge half %x, f0xFC00
   ret i1 %cmp
 }
 
@@ -124,7 +124,7 @@ define i1 @ult_ninf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp uno half [[X]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp ult half %x, 0xHfc00
+  %cmp = fcmp ult half %x, f0xFC00
   ret i1 %cmp
 }
 
@@ -134,7 +134,7 @@ define i1 @ule_ninf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp ueq half [[X]], -inf
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp ule half %x, 0xHfc00
+  %cmp = fcmp ule half %x, f0xFC00
   ret i1 %cmp
 }
 
@@ -144,7 +144,7 @@ define i1 @ugt_ninf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp une half [[X]], -inf
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp ugt half %x, 0xHfc00
+  %cmp = fcmp ugt half %x, f0xFC00
   ret i1 %cmp
 }
 
@@ -153,7 +153,7 @@ define i1 @uge_ninf(half %x) {
 ; CHECK-SAME: half [[X:%.*]]) {
 ; CHECK-NEXT:    ret i1 true
 ;
-  %cmp = fcmp uge half %x, 0xHfc00
+  %cmp = fcmp uge half %x, f0xFC00
   ret i1 %cmp
 }
 
@@ -163,7 +163,7 @@ define i1 @olt_pinf_fmf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp nsz one half [[X]], +inf
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp nsz olt half %x, 0xH7c00
+  %cmp = fcmp nsz olt half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -173,7 +173,7 @@ define i1 @oge_pinf_fmf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp nnan oeq half [[X]], +inf
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp nnan oge half %x, 0xH7c00
+  %cmp = fcmp nnan oge half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -183,7 +183,7 @@ define <2 x i1> @olt_pinf_vec(<2 x half> %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp one <2 x half> [[X]], splat (half +inf)
 ; CHECK-NEXT:    ret <2 x i1> [[CMP]]
 ;
-  %cmp = fcmp olt <2 x half> %x, <half 0xH7c00, half 0xH7c00>
+  %cmp = fcmp olt <2 x half> %x, <half f0x7C00, half f0x7C00>
   ret <2 x i1> %cmp
 }
 
@@ -193,7 +193,7 @@ define <2 x i1> @oge_ninf_vec(<2 x half> %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp ord <2 x half> [[X]], zeroinitializer
 ; CHECK-NEXT:    ret <2 x i1> [[CMP]]
 ;
-  %cmp = fcmp oge <2 x half> %x, <half 0xHfc00, half 0xHfc00>
+  %cmp = fcmp oge <2 x half> %x, <half f0xFC00, half f0xFC00>
   ret <2 x i1> %cmp
 }
 
@@ -205,7 +205,7 @@ define i1 @ord_pinf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp ord half [[X]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp ord half %x, 0xH7c00
+  %cmp = fcmp ord half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -215,7 +215,7 @@ define i1 @uno_pinf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp uno half [[X]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp uno half %x, 0xH7c00
+  %cmp = fcmp uno half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -224,7 +224,7 @@ define i1 @true_pinf(half %x) {
 ; CHECK-SAME: half [[X:%.*]]) {
 ; CHECK-NEXT:    ret i1 true
 ;
-  %cmp = fcmp true half %x, 0xH7c00
+  %cmp = fcmp true half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -233,7 +233,7 @@ define i1 @false_pinf(half %x) {
 ; CHECK-SAME: half [[X:%.*]]) {
 ; CHECK-NEXT:    ret i1 false
 ;
-  %cmp = fcmp false half %x, 0xH7c00
+  %cmp = fcmp false half %x, f0x7C00
   ret i1 %cmp
 }
 
@@ -243,7 +243,7 @@ define i1 @ord_ninf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp ord half [[X]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp ord half %x, 0xHfc00
+  %cmp = fcmp ord half %x, f0xFC00
   ret i1 %cmp
 }
 
@@ -253,7 +253,7 @@ define i1 @uno_ninf(half %x) {
 ; CHECK-NEXT:    [[CMP:%.*]] = fcmp uno half [[X]], 0.000000e+00
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
-  %cmp = fcmp uno half %x, 0xHfc00
+  %cmp = fcmp uno half %x, f0xFC00
   ret i1 %cmp
 }
 
@@ -262,7 +262,7 @@ define i1 @true_ninf(half %x) {
 ; CHECK-SAME: half [[X:%.*]]) {
 ; CHECK-NEXT:    ret i1 true
 ;
-  %cmp = fcmp true half %x, 0xHfc00
+  %cmp = fcmp true half %x, f0xFC00
   ret i1 %cmp
 }
 
@@ -271,7 +271,7 @@ define i1 @false_ninf(half %x) {
 ; CHECK-SAME: half [[X:%.*]]) {
 ; CHECK-NEXT:    ret i1 false
 ;
-  %cmp = fcmp false half %x, 0xHfc00
+  %cmp = fcmp false half %x, f0xFC00
   ret i1 %cmp
 }
 

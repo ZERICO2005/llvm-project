@@ -258,7 +258,7 @@ define double @sat_fadd_nan(ptr %addr) {
 ; CHECK-NEXT:    [[RES:%.*]] = atomicrmw xchg ptr [[ADDR:%.*]], double +snan(0xFFFFFFFF) release, align 8
 ; CHECK-NEXT:    ret double [[RES]]
 ;
-  %res = atomicrmw fadd ptr %addr, double 0x7FF00000FFFFFFFF release
+  %res = atomicrmw fadd ptr %addr, double f0x7FF00000FFFFFFFF release
   ret double %res
 }
 
@@ -267,7 +267,7 @@ define double @sat_fsub_nan(ptr %addr) {
 ; CHECK-NEXT:    [[RES:%.*]] = atomicrmw xchg ptr [[ADDR:%.*]], double +snan(0xFFFFFFFF) release, align 8
 ; CHECK-NEXT:    ret double [[RES]]
 ;
-  %res = atomicrmw fsub ptr %addr, double 0x7FF00000FFFFFFFF release
+  %res = atomicrmw fsub ptr %addr, double f0x7FF00000FFFFFFFF release
   ret double %res
 }
 
@@ -276,7 +276,7 @@ define void @sat_fsub_nan_unused(ptr %addr) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = atomicrmw xchg ptr [[ADDR:%.*]], double +snan(0xFFFFFFFF) monotonic, align 8
 ; CHECK-NEXT:    ret void
 ;
-  atomicrmw fsub ptr %addr, double 0x7FF00000FFFFFFFF monotonic
+  atomicrmw fsub ptr %addr, double f0x7FF00000FFFFFFFF monotonic
   ret void
 }
 
@@ -685,7 +685,7 @@ define double @sat_fadd_nan_preserve_md(ptr %addr) {
 ; CHECK-NEXT:    [[RES:%.*]] = atomicrmw xchg ptr [[ADDR:%.*]], double +snan(0xFFFFFFFF) release, align 8, !mmra [[META0]], !amdgpu.no.fine.grained.host.memory [[META1]], !amdgpu.no.remote.memory.access [[META1]]
 ; CHECK-NEXT:    ret double [[RES]]
 ;
-  %res = atomicrmw fadd ptr %addr, double 0x7FF00000FFFFFFFF release, !amdgpu.no.fine.grained.host.memory !0, !amdgpu.no.remote.memory.access !0, !mmra !1
+  %res = atomicrmw fadd ptr %addr, double f0x7FF00000FFFFFFFF release, !amdgpu.no.fine.grained.host.memory !0, !amdgpu.no.remote.memory.access !0, !mmra !1
   ret double %res
 }
 
@@ -694,7 +694,7 @@ define double @sat_fsub_nan_preserve_md(ptr %addr) {
 ; CHECK-NEXT:    [[RES:%.*]] = atomicrmw xchg ptr [[ADDR:%.*]], double +snan(0xFFFFFFFF) release, align 8, !mmra [[META0]], !amdgpu.no.fine.grained.host.memory [[META1]], !amdgpu.no.remote.memory.access [[META1]]
 ; CHECK-NEXT:    ret double [[RES]]
 ;
-  %res = atomicrmw fsub ptr %addr, double 0x7FF00000FFFFFFFF release, !amdgpu.no.fine.grained.host.memory !0, !amdgpu.no.remote.memory.access !0, !mmra !1
+  %res = atomicrmw fsub ptr %addr, double f0x7FF00000FFFFFFFF release, !amdgpu.no.fine.grained.host.memory !0, !amdgpu.no.remote.memory.access !0, !mmra !1
   ret double %res
 }
 
@@ -703,7 +703,7 @@ define void @sat_fsub_nan_unused_preserve_md(ptr %addr) {
 ; CHECK-NEXT:    [[TMP1:%.*]] = atomicrmw xchg ptr [[ADDR:%.*]], double +snan(0xFFFFFFFF) syncscope("agent") monotonic, align 8, !mmra [[META0]], !amdgpu.no.fine.grained.host.memory [[META1]], !amdgpu.no.remote.memory.access [[META1]]
 ; CHECK-NEXT:    ret void
 ;
-  atomicrmw fsub ptr %addr, double 0x7FF00000FFFFFFFF syncscope("agent") monotonic, !amdgpu.no.fine.grained.host.memory !0, !amdgpu.no.remote.memory.access !0, !mmra !1
+  atomicrmw fsub ptr %addr, double f0x7FF00000FFFFFFFF syncscope("agent") monotonic, !amdgpu.no.fine.grained.host.memory !0, !amdgpu.no.remote.memory.access !0, !mmra !1
   ret void
 }
 

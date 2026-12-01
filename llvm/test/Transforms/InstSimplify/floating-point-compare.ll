@@ -79,7 +79,7 @@ define i1 @nan0(double %arg) {
 ; CHECK-LABEL: @nan0(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %tmp = fcmp ord double %arg, 0x7FF00000FFFFFFFF
+  %tmp = fcmp ord double %arg, f0x7FF00000FFFFFFFF
   ret i1 %tmp
 }
 
@@ -87,7 +87,7 @@ define i1 @nan1(double %arg) {
 ; CHECK-LABEL: @nan1(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %tmp = fcmp oeq double %arg, 0x7FF00000FFFFFFFF
+  %tmp = fcmp oeq double %arg, f0x7FF00000FFFFFFFF
   ret i1 %tmp
 }
 
@@ -95,7 +95,7 @@ define i1 @nan2(double %arg) {
 ; CHECK-LABEL: @nan2(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %tmp = fcmp olt double %arg, 0x7FF00000FFFFFFFF
+  %tmp = fcmp olt double %arg, f0x7FF00000FFFFFFFF
   ret i1 %tmp
 }
 
@@ -103,7 +103,7 @@ define i1 @nan3(double %arg) {
 ; CHECK-LABEL: @nan3(
 ; CHECK-NEXT:    ret i1 true
 ;
-  %tmp = fcmp uno double %arg, 0x7FF00000FFFFFFFF
+  %tmp = fcmp uno double %arg, f0x7FF00000FFFFFFFF
   ret i1 %tmp
 }
 
@@ -111,7 +111,7 @@ define i1 @nan4(double %arg) {
 ; CHECK-LABEL: @nan4(
 ; CHECK-NEXT:    ret i1 true
 ;
-  %tmp = fcmp une double %arg, 0x7FF00000FFFFFFFF
+  %tmp = fcmp une double %arg, f0x7FF00000FFFFFFFF
   ret i1 %tmp
 }
 
@@ -119,7 +119,7 @@ define i1 @nan5(double %arg) {
 ; CHECK-LABEL: @nan5(
 ; CHECK-NEXT:    ret i1 true
 ;
-  %tmp = fcmp ult double %arg, 0x7FF00000FFFFFFFF
+  %tmp = fcmp ult double %arg, f0x7FF00000FFFFFFFF
   ret i1 %tmp
 }
 
@@ -129,7 +129,7 @@ define i1 @nnan0(double %arg) {
 ; CHECK-LABEL: @nnan0(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %tmp = fcmp ord double %arg, 0xFFF00000FFFFFFFF
+  %tmp = fcmp ord double %arg, f0xFFF00000FFFFFFFF
   ret i1 %tmp
 }
 
@@ -137,7 +137,7 @@ define i1 @nnan1(double %arg) {
 ; CHECK-LABEL: @nnan1(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %tmp = fcmp oeq double %arg, 0xFFF00000FFFFFFFF
+  %tmp = fcmp oeq double %arg, f0xFFF00000FFFFFFFF
   ret i1 %tmp
 }
 
@@ -145,7 +145,7 @@ define i1 @nnan2(double %arg) {
 ; CHECK-LABEL: @nnan2(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %tmp = fcmp olt double %arg, 0xFFF00000FFFFFFFF
+  %tmp = fcmp olt double %arg, f0xFFF00000FFFFFFFF
   ret i1 %tmp
 }
 
@@ -153,7 +153,7 @@ define i1 @nnan3(double %arg) {
 ; CHECK-LABEL: @nnan3(
 ; CHECK-NEXT:    ret i1 true
 ;
-  %tmp = fcmp uno double %arg, 0xFFF00000FFFFFFFF
+  %tmp = fcmp uno double %arg, f0xFFF00000FFFFFFFF
   ret i1 %tmp
 }
 
@@ -161,7 +161,7 @@ define i1 @nnan4(double %arg) {
 ; CHECK-LABEL: @nnan4(
 ; CHECK-NEXT:    ret i1 true
 ;
-  %tmp = fcmp une double %arg, 0xFFF00000FFFFFFFF
+  %tmp = fcmp une double %arg, f0xFFF00000FFFFFFFF
   ret i1 %tmp
 }
 
@@ -169,7 +169,7 @@ define i1 @nnan5(double %arg) {
 ; CHECK-LABEL: @nnan5(
 ; CHECK-NEXT:    ret i1 true
 ;
-  %tmp = fcmp ult double %arg, 0xFFF00000FFFFFFFF
+  %tmp = fcmp ult double %arg, f0xFFF00000FFFFFFFF
   ret i1 %tmp
 }
 
@@ -1817,7 +1817,7 @@ define <2 x i1> @orderedCompareWithNaNVector(<2 x double> %A) {
 ; CHECK-LABEL: @orderedCompareWithNaNVector(
 ; CHECK-NEXT:    ret <2 x i1> zeroinitializer
 ;
-  %cmp = fcmp olt <2 x double> %A, <double 0xFFFFFFFFFFFFFFFF, double 0xFFFFFFFFFFFFFFFF>
+  %cmp = fcmp olt <2 x double> %A, <double f0xFFFFFFFFFFFFFFFF, double f0xFFFFFFFFFFFFFFFF>
   ret <2 x i1> %cmp
 }
 
@@ -1825,7 +1825,7 @@ define <2 x i1> @orderedCompareWithNaNVector_poison_elt(<2 x double> %A) {
 ; CHECK-LABEL: @orderedCompareWithNaNVector_poison_elt(
 ; CHECK-NEXT:    ret <2 x i1> zeroinitializer
 ;
-  %cmp = fcmp olt <2 x double> %A, <double 0xFFFFFFFFFFFFFFFF, double poison>
+  %cmp = fcmp olt <2 x double> %A, <double f0xFFFFFFFFFFFFFFFF, double poison>
   ret <2 x i1> %cmp
 }
 
@@ -1833,7 +1833,7 @@ define <2 x i1> @unorderedCompareWithNaNVector_poison_elt(<2 x double> %A) {
 ; CHECK-LABEL: @unorderedCompareWithNaNVector_poison_elt(
 ; CHECK-NEXT:    ret <2 x i1> splat (i1 true)
 ;
-  %cmp = fcmp ult <2 x double> %A, <double poison, double 0xFFFFFFFFFFFFFFFF>
+  %cmp = fcmp ult <2 x double> %A, <double poison, double f0xFFFFFFFFFFFFFFFF>
   ret <2 x i1> %cmp
 }
 

@@ -9,6 +9,6 @@ define i1 @f(bfloat %x) {
 ; CHECK-NEXT:    ret i1 [[TMP2]]
 ;
   %1 = bitcast bfloat %x to half
-  %2 = fcmp une half %1, 0xH0000
+  %2 = fcmp une half %1, f0x0000
   ret i1 %2
 }

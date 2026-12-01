@@ -94,9 +94,9 @@ define void @test_simplify10() {
 ; CHECK-NEXT:    [[PUTS:%.*]] = call i32 @puts(ptr nonnull dereferenceable(1) @str.2)
 ; CHECK-NEXT:    ret void
 ;
-  call i32 (ptr, ...) @printf(ptr @format_str, ptr @empty, i32 42, double 0x40091EB860000000)
-  call i32 (ptr, ...) @printf(ptr @format_str, ptr @charstr, i32 42, double 0x40091EB860000000)
-  call i32 (ptr, ...) @printf(ptr @format_str, ptr @hello_world, i32 42, double 0x40091EB860000000)
+  call i32 (ptr, ...) @printf(ptr @format_str, ptr @empty, i32 42, double f0x40091EB860000000)
+  call i32 (ptr, ...) @printf(ptr @format_str, ptr @charstr, i32 42, double f0x40091EB860000000)
+  call i32 (ptr, ...) @printf(ptr @format_str, ptr @hello_world, i32 42, double f0x40091EB860000000)
   ret void
 }
 ;.

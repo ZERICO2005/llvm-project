@@ -9,7 +9,7 @@ define x86_fp80 @remquo_fp80(ptr %quo) {
 ; CHECK-NEXT:    ret x86_fp80 1.000000e+00
 ;
 entry:
-  %call = call x86_fp80 @remquol(x86_fp80 0xKC001A000000000000000, x86_fp80 0xK4000C000000000000000, ptr %quo)
+  %call = call x86_fp80 @remquol(x86_fp80 f0xC001A000000000000000, x86_fp80 f0x4000C000000000000000, ptr %quo)
   ret x86_fp80 %call
 }
 

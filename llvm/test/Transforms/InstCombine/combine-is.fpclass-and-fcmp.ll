@@ -6,7 +6,7 @@ define i1 @fcmp_oeq_inf_or_class_normal(half %x) {
 ; CHECK-NEXT:    [[CLASS:%.*]] = call i1 @llvm.is.fpclass.f16(half [[X:%.*]], /* (pinf norm) */ i32 776)
 ; CHECK-NEXT:    ret i1 [[CLASS]]
 ;
-  %oeq.inf = fcmp oeq half %x, 0xH7C00
+  %oeq.inf = fcmp oeq half %x, f0x7C00
   %class = call i1 @llvm.is.fpclass.f16(half %x, i32 264)
   %or = or i1 %oeq.inf, %class
   ret i1 %or
@@ -17,7 +17,7 @@ define i1 @class_normal_or_fcmp_oeq_inf(half %x) {
 ; CHECK-NEXT:    [[CLASS:%.*]] = call i1 @llvm.is.fpclass.f16(half [[X:%.*]], /* (pinf norm) */ i32 776)
 ; CHECK-NEXT:    ret i1 [[CLASS]]
 ;
-  %oeq.inf = fcmp oeq half %x, 0xH7C00
+  %oeq.inf = fcmp oeq half %x, f0x7C00
   %class = call i1 @llvm.is.fpclass.f16(half %x, i32 264)
   %or = or i1 %class, %oeq.inf
   ret i1 %or
@@ -28,7 +28,7 @@ define <2 x i1> @fcmp_oeq_inf_or_class_normal_vector(<2 x half> %x) {
 ; CHECK-NEXT:    [[CLASS:%.*]] = call <2 x i1> @llvm.is.fpclass.v2f16(<2 x half> [[X:%.*]], /* (pinf norm) */ i32 776)
 ; CHECK-NEXT:    ret <2 x i1> [[CLASS]]
 ;
-  %oeq.inf = fcmp oeq <2 x half> %x, <half 0xH7C00, half 0xH7C00>
+  %oeq.inf = fcmp oeq <2 x half> %x, <half f0x7C00, half f0x7C00>
   %class = call <2 x i1> @llvm.is.fpclass.v2f16(<2 x half> %x, i32 264)
   %or = or <2 x i1> %oeq.inf, %class
   ret <2 x i1> %or
@@ -42,7 +42,7 @@ define i1 @fcmp_oeq_inf_multi_use_or_class_normal(half %x, ptr %ptr) {
 ; CHECK-NEXT:    [[OR:%.*]] = or i1 [[OEQ_INF]], [[CLASS]]
 ; CHECK-NEXT:    ret i1 [[OR]]
 ;
-  %oeq.inf = fcmp oeq half %x, 0xH7C00
+  %oeq.inf = fcmp oeq half %x, f0x7C00
   store i1 %oeq.inf, ptr %ptr
   %class = call i1 @llvm.is.fpclass.f16(half %x, i32 264)
   %or = or i1 %oeq.inf, %class
@@ -57,7 +57,7 @@ define i1 @fcmp_oeq_inf_or_class_normal_multi_use(half %x, ptr %ptr) {
 ; CHECK-NEXT:    [[OR:%.*]] = or i1 [[OEQ_INF]], [[CLASS]]
 ; CHECK-NEXT:    ret i1 [[OR]]
 ;
-  %oeq.inf = fcmp oeq half %x, 0xH7C00
+  %oeq.inf = fcmp oeq half %x, f0x7C00
   %class = call i1 @llvm.is.fpclass.f16(half %x, i32 264)
   store i1 %class, ptr %ptr
   %or = or i1 %oeq.inf, %class
@@ -127,7 +127,7 @@ define i1 @fcmp_isfinite_and_class_subnormal(half %x) {
 ; CHECK-NEXT:    ret i1 [[SUBNORMAL_CLASS]]
 ;
   %fabs = call half @llvm.fabs.f16(half %x)
-  %is.finite = fcmp olt half %fabs, 0xH7C00
+  %is.finite = fcmp olt half %fabs, f0x7C00
   %subnormal.class = call i1 @llvm.is.fpclass.f16(half %x, i32 144)
   %and = and i1 %is.finite, %subnormal.class
   ret i1 %and
@@ -140,7 +140,7 @@ define i1 @fcmp_isfinite_or_class_subnormal(half %x) {
 ; CHECK-NEXT:    ret i1 [[SUBNORMAL_CLASS]]
 ;
   %fabs = call half @llvm.fabs.f16(half %x)
-  %is.finite = fcmp olt half %fabs, 0xH7C00
+  %is.finite = fcmp olt half %fabs, f0x7C00
   %subnormal.class = call i1 @llvm.is.fpclass.f16(half %x, i32 144)
   %or = or i1 %is.finite, %subnormal.class
   ret i1 %or
@@ -154,7 +154,7 @@ define i1 @fcmp_issubnormal_or_class_finite(half %x) {
 ; CHECK-NEXT:    ret i1 [[OR]]
 ;
   %fabs = call half @llvm.fabs.f16(half %x)
-  %is.subnormal = fcmp olt half %fabs, 0xH0400
+  %is.subnormal = fcmp olt half %fabs, f0x0400
   %is.finite.class = call i1 @llvm.is.fpclass.f16(half %x, i32 504)
   %or = or i1 %is.subnormal, %is.finite.class
   ret i1 %or
@@ -168,7 +168,7 @@ define i1 @class_finite_or_fcmp_issubnormal(half %x) {
 ; CHECK-NEXT:    ret i1 [[OR]]
 ;
   %fabs = call half @llvm.fabs.f16(half %x)
-  %is.subnormal = fcmp olt half %fabs, 0xH0400
+  %is.subnormal = fcmp olt half %fabs, f0x0400
   %is.finite.class = call i1 @llvm.is.fpclass.f16(half %x, i32 504)
   %or = or i1 %is.finite.class, %is.subnormal
   ret i1 %or
@@ -181,7 +181,7 @@ define i1 @fcmp_issubnormal_and_class_finite(half %x) {
 ; CHECK-NEXT:    ret i1 [[AND]]
 ;
   %fabs = call half @llvm.fabs.f16(half %x)
-  %is.subnormal = fcmp olt half %fabs, 0xH0400
+  %is.subnormal = fcmp olt half %fabs, f0x0400
   %is.finite.class = call i1 @llvm.is.fpclass.f16(half %x, i32 504)
   %and = and i1 %is.subnormal, %is.finite.class
   ret i1 %and
@@ -193,7 +193,7 @@ define i1 @class_inf_or_fcmp_issubnormal(half %x) {
 ; CHECK-NEXT:    ret i1 [[OR]]
 ;
   %fabs = call half @llvm.fabs.f16(half %x)
-  %is.subnormal = fcmp olt half %fabs, 0xH0400
+  %is.subnormal = fcmp olt half %fabs, f0x0400
   %is.inf.class = call i1 @llvm.is.fpclass.f16(half %x, i32 516)
   %or = or i1 %is.inf.class, %is.subnormal
   ret i1 %or
@@ -207,7 +207,7 @@ define <2 x i1> @class_finite_or_fcmp_issubnormal_vector(<2 x half> %x) {
 ; CHECK-NEXT:    ret <2 x i1> [[OR]]
 ;
   %fabs = call <2 x half> @llvm.fabs.v2f16(<2 x half> %x)
-  %is.subnormal = fcmp olt <2 x half> %fabs, <half 0xH0400, half 0xH0400>
+  %is.subnormal = fcmp olt <2 x half> %fabs, <half f0x0400, half f0x0400>
   %is.finite.class = call <2 x i1> @llvm.is.fpclass.v2f16(<2 x half> %x, i32 504)
   %or = or <2 x i1> %is.finite.class, %is.subnormal
   ret <2 x i1> %or
@@ -410,7 +410,7 @@ define i1 @fcmp_oeq_inf_xor_class_normal(half %x) {
 ; CHECK-NEXT:    [[CLASS:%.*]] = call i1 @llvm.is.fpclass.f16(half [[X:%.*]], /* (pinf norm) */ i32 776)
 ; CHECK-NEXT:    ret i1 [[CLASS]]
 ;
-  %oeq.inf = fcmp oeq half %x, 0xH7C00
+  %oeq.inf = fcmp oeq half %x, f0x7C00
   %class = call i1 @llvm.is.fpclass.f16(half %x, i32 264)
   %xor = xor i1 %oeq.inf, %class
   ret i1 %xor
@@ -421,7 +421,7 @@ define i1 @class_normal_xor_fcmp_oeq_inf(half %x) {
 ; CHECK-NEXT:    [[CLASS:%.*]] = call i1 @llvm.is.fpclass.f16(half [[X:%.*]], /* (pinf norm) */ i32 776)
 ; CHECK-NEXT:    ret i1 [[CLASS]]
 ;
-  %oeq.inf = fcmp oeq half %x, 0xH7C00
+  %oeq.inf = fcmp oeq half %x, f0x7C00
   %class = call i1 @llvm.is.fpclass.f16(half %x, i32 264)
   %xor = xor i1 %class, %oeq.inf
   ret i1 %xor

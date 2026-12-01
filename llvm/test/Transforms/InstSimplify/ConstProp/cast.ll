@@ -46,7 +46,7 @@ define float @nan_f64_trunc() {
 ; CHECK-LABEL: @nan_f64_trunc(
 ; CHECK-NEXT:    ret float +qnan
 ;
-  %f = fptrunc double 0x7FF0000000000001 to float
+  %f = fptrunc double f0x7FF0000000000001 to float
   ret float %f
 }
 
@@ -59,7 +59,7 @@ define <3 x half> @nan_v3f64_trunc() {
 ; CHECK-LABEL: @nan_v3f64_trunc(
 ; CHECK-NEXT:    ret <3 x half> splat (half +qnan)
 ;
-  %f = fptrunc <3 x double> <double 0x7FF0020000000000, double 0x7FF003FFFFFFFFFF, double 0x7FF8000000000001> to <3 x half>
+  %f = fptrunc <3 x double> <double f0x7FF0020000000000, double f0x7FF003FFFFFFFFFF, double f0x7FF8000000000001> to <3 x half>
   ret <3 x half> %f
 }
 
@@ -67,7 +67,7 @@ define bfloat @nan_bf16_trunc() {
 ; CHECK-LABEL: @nan_bf16_trunc(
 ; CHECK-NEXT:    ret bfloat +qnan
 ;
-  %f = fptrunc double 0x7FF0000000000001 to bfloat
+  %f = fptrunc double f0x7FF0000000000001 to bfloat
   ret bfloat %f
 }
 
@@ -75,7 +75,7 @@ define float @trunc_denorm_lost_fraction0() {
 ; CHECK-LABEL: @trunc_denorm_lost_fraction0(
 ; CHECK-NEXT:    ret float 0.000000e+00
 ;
-  %b = fptrunc double 0x0000000010000000 to float
+  %b = fptrunc double f0x0000000010000000 to float
   ret float %b
 }
 
@@ -83,7 +83,7 @@ define float @trunc_denorm_lost_fraction1() {
 ; CHECK-LABEL: @trunc_denorm_lost_fraction1(
 ; CHECK-NEXT:    ret float 0.000000e+00
 ;
-  %b = fptrunc double 0x0000000010000001 to float
+  %b = fptrunc double f0x0000000010000001 to float
   ret float %b
 }
 
@@ -91,7 +91,7 @@ define float @trunc_denorm_lost_fraction2() {
 ; CHECK-LABEL: @trunc_denorm_lost_fraction2(
 ; CHECK-NEXT:    ret float 0.000000e+00
 ;
-  %b = fptrunc double 0x000000001fffffff to float
+  %b = fptrunc double f0x000000001FFFFFFF to float
   ret float %b
 }
 
@@ -99,7 +99,7 @@ define float @trunc_denorm_lost_fraction3() {
 ; CHECK-LABEL: @trunc_denorm_lost_fraction3(
 ; CHECK-NEXT:    ret float 0.000000e+00
 ;
-  %b = fptrunc double 0x0000000020000000 to float
+  %b = fptrunc double f0x0000000020000000 to float
   ret float %b
 }
 
@@ -107,6 +107,6 @@ define float @trunc_denorm_lost_fraction4() {
 ; CHECK-LABEL: @trunc_denorm_lost_fraction4(
 ; CHECK-NEXT:    ret float -0.000000e+00
 ;
-  %b = fptrunc double 0x8000000010000001 to float
+  %b = fptrunc double f0x8000000010000001 to float
   ret float %b
 }

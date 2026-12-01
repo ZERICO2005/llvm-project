@@ -17,7 +17,7 @@ BB4:
   %B1 = xor i64 %B, %B
   %B23 = lshr i64 %B8, undef
   %C5 = icmp uge i64 %B, %B10
-  %C17 = fcmp ord double 4.940660e-324, 0x7FEFFFFFFFFFFFFF
+  %C17 = fcmp ord double 4.940660e-324, f0x7FEFFFFFFFFFFFFF
   %C2 = icmp uge i1 %C17, false
   %G = getelementptr i32, ptr @A, i1 %C17
   %X = select i1 false, i712 0, i712 1

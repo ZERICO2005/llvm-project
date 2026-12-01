@@ -78,7 +78,7 @@ define i32 @test7() {
 ; BE-LABEL: @test7(
 ; BE-NEXT:    ret i32 285212689
 ;
-  %tmp3 = bitcast <2 x half> <half 0xH1100, half 0xH0011> to i32
+  %tmp3 = bitcast <2 x half> <half f0x1100, half f0x0011> to i32
   ret i32 %tmp3
 }
 
@@ -102,7 +102,7 @@ define <1 x i1> @test10() {
 ; CHECK-LABEL: @test10(
 ; CHECK-NEXT:    ret <1 x i1> zeroinitializer
 ;
-  %ret = icmp eq <1 x i64> <i64 bitcast (<1 x double> <double 0xFFFFFFFFFFFFFFFF> to i64)>, zeroinitializer
+  %ret = icmp eq <1 x i64> <i64 bitcast (<1 x double> <double f0xFFFFFFFFFFFFFFFF> to i64)>, zeroinitializer
   ret <1 x i1> %ret
 }
 

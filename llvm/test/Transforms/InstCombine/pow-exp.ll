@@ -220,7 +220,7 @@ define double @pow_ok_base(double %e) {
 ; CHECK-NEXT:    [[EXP2:%.*]] = tail call nnan ninf afn double @exp2(double [[MUL]])
 ; CHECK-NEXT:    ret double [[EXP2]]
 ;
-  %call = tail call afn nnan ninf double @pow(double 0x3FE6666666666666, double %e)
+  %call = tail call afn nnan ninf double @pow(double f0x3FE6666666666666, double %e)
   ret double %call
 }
 
@@ -230,7 +230,7 @@ define double @pow_ok_base_fast(double %e) {
 ; CHECK-NEXT:    [[EXP2:%.*]] = tail call fast double @exp2(double [[MUL]])
 ; CHECK-NEXT:    ret double [[EXP2]]
 ;
-  %call = tail call fast double @pow(double 0x3FE6666666666666, double %e)
+  %call = tail call fast double @pow(double f0x3FE6666666666666, double %e)
   ret double %call
 }
 
@@ -270,7 +270,7 @@ define double @pow_ok_denorm_base(double %e) {
 ; CHECK-NEXT:    [[EXP2:%.*]] = tail call nnan ninf afn double @exp2(double [[MUL]])
 ; CHECK-NEXT:    ret double [[EXP2]]
 ;
-  %call = tail call afn nnan ninf double @pow(double 0x00000000FFFFFFFF, double %e)
+  %call = tail call afn nnan ninf double @pow(double f0x00000000FFFFFFFF, double %e)
   ret double %call
 }
 
@@ -280,7 +280,7 @@ define float @powf_ok_base(float %e) {
 ; CHECK-NEXT:    [[EXP2F:%.*]] = tail call nnan ninf afn float @exp2f(float [[MUL]])
 ; CHECK-NEXT:    ret float [[EXP2F]]
 ;
-  %call = tail call afn nnan ninf float @powf(float 0x3FE6666660000000, float %e)
+  %call = tail call afn nnan ninf float @powf(float f0x3F333333, float %e)
   ret float %call
 }
 
@@ -290,7 +290,7 @@ define float @powf_ok_base2(float %e) {
 ; CHECK-NEXT:    [[EXP2F:%.*]] = tail call nnan ninf afn float @exp2f(float [[MUL]])
 ; CHECK-NEXT:    ret float [[EXP2F]]
 ;
-  %call = tail call afn nnan ninf float @powf(float 0x4031B33340000000, float %e)
+  %call = tail call afn nnan ninf float @powf(float f0x418D999A, float %e)
   ret float %call
 }
 
@@ -300,7 +300,7 @@ define float @powf_ok_base3(float %e) {
 ; CHECK-NEXT:    [[EXP2F:%.*]] = tail call nnan ninf afn float @exp2f(float [[MUL]])
 ; CHECK-NEXT:    ret float [[EXP2F]]
 ;
-  %call = tail call afn nnan ninf float @powf(float 0x4024333340000000, float %e)
+  %call = tail call afn nnan ninf float @powf(float f0x4121999A, float %e)
   ret float %call
 }
 
@@ -320,7 +320,7 @@ define float @powf_ok_denorm_base(float %e) {
 ; CHECK-NEXT:    [[EXP2F:%.*]] = tail call nnan ninf afn float @exp2f(float [[MUL]])
 ; CHECK-NEXT:    ret float [[EXP2F]]
 ;
-  %call = tail call afn nnan ninf float @powf(float 0x3780000000000000, float %e)
+  %call = tail call afn nnan ninf float @powf(float f0x00004000, float %e)
   ret float %call
 }
 
@@ -388,7 +388,7 @@ define double @pow_ok_base_no_afn(double %e) {
 ; CHECK-NEXT:    [[CALL:%.*]] = tail call nnan ninf double @pow(double f0x3FE6666666666666, double [[E:%.*]])
 ; CHECK-NEXT:    ret double [[CALL]]
 ;
-  %call = tail call nnan ninf double @pow(double 0x3FE6666666666666, double %e)
+  %call = tail call nnan ninf double @pow(double f0x3FE6666666666666, double %e)
   ret double %call
 }
 
@@ -397,7 +397,7 @@ define double @pow_ok_base_no_nnan(double %e) {
 ; CHECK-NEXT:    [[CALL:%.*]] = tail call ninf afn double @pow(double f0x3FE6666666666666, double [[E:%.*]])
 ; CHECK-NEXT:    ret double [[CALL]]
 ;
-  %call = tail call afn ninf double @pow(double 0x3FE6666666666666, double %e)
+  %call = tail call afn ninf double @pow(double f0x3FE6666666666666, double %e)
   ret double %call
 }
 
@@ -407,7 +407,7 @@ define double @pow_ok_base_no_ninf(double %e) {
 ; CHECK-NEXT:    [[EXP2:%.*]] = tail call nnan afn double @exp2(double [[MUL]])
 ; CHECK-NEXT:    ret double [[EXP2]]
 ;
-  %call = tail call afn nnan double @pow(double 0x3FE6666666666666, double %e)
+  %call = tail call afn nnan double @pow(double f0x3FE6666666666666, double %e)
   ret double %call
 }
 
@@ -473,7 +473,7 @@ define float @powf_ok_base_no_afn(float %e) {
 ; CHECK-NEXT:    [[CALL:%.*]] = tail call float @powf(float f0x3F333333, float [[E:%.*]])
 ; CHECK-NEXT:    ret float [[CALL]]
 ;
-  %call = tail call float @powf(float 0x3FE6666660000000, float %e)
+  %call = tail call float @powf(float f0x3F333333, float %e)
   ret float %call
 }
 
@@ -482,7 +482,7 @@ define fp128 @powl_long_dbl_no_fold(fp128 %e) {
 ; CHECK-NEXT:    [[CALL:%.*]] = tail call nnan ninf afn fp128 @powl(fp128 f0x50010000000000000000000000000000, fp128 [[E:%.*]])
 ; CHECK-NEXT:    ret fp128 [[CALL]]
 ;
-  %call = tail call afn nnan ninf fp128 @powl(fp128 0xL00000000000000005001000000000000, fp128 %e)
+  %call = tail call afn nnan ninf fp128 @powl(fp128 f0x50010000000000000000000000000000, fp128 %e)
   ret fp128 %call
 }
 

@@ -160,7 +160,7 @@ define double @nonfinite_01() #0 {
 ; CHECK-NEXT:    ret double [[RESULT]]
 ;
 entry:
-  %result = call double @llvm.experimental.constrained.trunc.f64(double 0x7ff4000000000000, metadata !"fpexcept.strict") #0
+  %result = call double @llvm.experimental.constrained.trunc.f64(double f0x7FF4000000000000, metadata !"fpexcept.strict") #0
   ret double %result
 }
 
@@ -171,7 +171,7 @@ define double @nonfinite_02() #0 {
 ; CHECK-NEXT:    ret double +qnan
 ;
 entry:
-  %result = call double @llvm.experimental.constrained.trunc.f64(double 0x7ff4000000000000, metadata !"fpexcept.ignore") #0
+  %result = call double @llvm.experimental.constrained.trunc.f64(double f0x7FF4000000000000, metadata !"fpexcept.ignore") #0
   ret double %result
 }
 
@@ -252,7 +252,7 @@ define double @fadd_02() #0 {
 ; CHECK-NEXT:    ret double 2.000000e+00
 ;
 entry:
-  %result = call double @llvm.experimental.constrained.fadd.f64(double 1.0, double 0x3FF0000000000001, metadata !"round.tonearest", metadata !"fpexcept.ignore") #0
+  %result = call double @llvm.experimental.constrained.fadd.f64(double 1.0, double f0x3FF0000000000001, metadata !"round.tonearest", metadata !"fpexcept.ignore") #0
   ret double %result
 }
 
@@ -262,7 +262,7 @@ define double @fadd_03() #0 {
 ; CHECK-NEXT:    ret double f0x4000000000000001
 ;
 entry:
-  %result = call double @llvm.experimental.constrained.fadd.f64(double 1.0, double 0x3FF0000000000001, metadata !"round.upward", metadata !"fpexcept.ignore") #0
+  %result = call double @llvm.experimental.constrained.fadd.f64(double 1.0, double f0x3FF0000000000001, metadata !"round.upward", metadata !"fpexcept.ignore") #0
   ret double %result
 }
 
@@ -274,7 +274,7 @@ define double @fadd_04() #0 {
 ; CHECK-NEXT:    ret double [[RESULT]]
 ;
 entry:
-  %result = call double @llvm.experimental.constrained.fadd.f64(double 1.0, double 0x3FF0000000000001, metadata !"round.tonearest", metadata !"fpexcept.strict") #0
+  %result = call double @llvm.experimental.constrained.fadd.f64(double 1.0, double f0x3FF0000000000001, metadata !"round.tonearest", metadata !"fpexcept.strict") #0
   ret double %result
 }
 
@@ -310,7 +310,7 @@ define double @fadd_07() #0 {
 ; CHECK-NEXT:    ret double [[RESULT]]
 ;
 entry:
-  %result = call double @llvm.experimental.constrained.fadd.f64(double 1.0, double 0x3FF0000000000001, metadata !"round.dynamic", metadata !"fpexcept.ignore") #0
+  %result = call double @llvm.experimental.constrained.fadd.f64(double 1.0, double f0x3FF0000000000001, metadata !"round.dynamic", metadata !"fpexcept.ignore") #0
   ret double %result
 }
 
@@ -321,7 +321,7 @@ define double @fadd_08() #0 {
 ; CHECK-NEXT:    ret double +inf
 ;
 entry:
-  %result = call double @llvm.experimental.constrained.fadd.f64(double 0x7fEFFFFFFFFFFFFF, double 0x7fEFFFFFFFFFFFFF, metadata !"round.tonearest", metadata !"fpexcept.ignore") #0
+  %result = call double @llvm.experimental.constrained.fadd.f64(double f0x7FEFFFFFFFFFFFFF, double f0x7FEFFFFFFFFFFFFF, metadata !"round.tonearest", metadata !"fpexcept.ignore") #0
   ret double %result
 }
 
@@ -332,7 +332,7 @@ define double @fadd_09() #0 {
 ; CHECK-NEXT:    ret double [[RESULT]]
 ;
 entry:
-  %result = call double @llvm.experimental.constrained.fadd.f64(double 0x7fEFFFFFFFFFFFFF, double 0x7fEFFFFFFFFFFFFF, metadata !"round.tonearest", metadata !"fpexcept.strict") #0
+  %result = call double @llvm.experimental.constrained.fadd.f64(double f0x7FEFFFFFFFFFFFFF, double f0x7FEFFFFFFFFFFFFF, metadata !"round.tonearest", metadata !"fpexcept.strict") #0
   ret double %result
 }
 
@@ -464,7 +464,7 @@ define i1 @cmp_eq_04() #0 {
 ; CHECK-NEXT:    ret i1 false
 ;
 entry:
-  %result = call i1 @llvm.experimental.constrained.fcmp.f64(double 2.0, double 0x7ff4000000000000, metadata !"oeq", metadata !"fpexcept.ignore") #0
+  %result = call i1 @llvm.experimental.constrained.fcmp.f64(double 2.0, double f0x7FF4000000000000, metadata !"oeq", metadata !"fpexcept.ignore") #0
   ret i1 %result
 }
 
@@ -484,7 +484,7 @@ define i1 @cmp_eq_06() #0 {
 ; CHECK-NEXT:    ret i1 false
 ;
 entry:
-  %result = call i1 @llvm.experimental.constrained.fcmps.f64(double 2.0, double 0x7ff4000000000000, metadata !"oeq", metadata !"fpexcept.ignore") #0
+  %result = call i1 @llvm.experimental.constrained.fcmps.f64(double 2.0, double f0x7FF4000000000000, metadata !"oeq", metadata !"fpexcept.ignore") #0
   ret i1 %result
 }
 
@@ -496,7 +496,7 @@ define i1 @cmp_eq_nan_01() #0 {
 ; CHECK-NEXT:    ret i1 [[RESULT]]
 ;
 entry:
-  %result = call i1 @llvm.experimental.constrained.fcmp.f64(double 0x7ff4000000000000, double 1.0, metadata !"oeq", metadata !"fpexcept.strict") #0
+  %result = call i1 @llvm.experimental.constrained.fcmp.f64(double f0x7FF4000000000000, double 1.0, metadata !"oeq", metadata !"fpexcept.strict") #0
   ret i1 %result
 }
 
@@ -507,7 +507,7 @@ define i1 @cmp_eq_nan_02() #0 {
 ; CHECK-NEXT:    ret i1 [[RESULT]]
 ;
 entry:
-  %result = call i1 @llvm.experimental.constrained.fcmps.f64(double 0x7ff4000000000000, double 1.0, metadata !"oeq", metadata !"fpexcept.strict") #0
+  %result = call i1 @llvm.experimental.constrained.fcmps.f64(double f0x7FF4000000000000, double 1.0, metadata !"oeq", metadata !"fpexcept.strict") #0
   ret i1 %result
 }
 
@@ -586,7 +586,7 @@ define fp128 @fpext_nan_02() #0 {
 ; CHECK-NEXT:    ret fp128 [[RESULT]]
 ;
 entry:
-  %result = call fp128 @llvm.experimental.constrained.fpext.f128.f64(double 0x7ff4000000000000, metadata !"fpexcept.strict") #0
+  %result = call fp128 @llvm.experimental.constrained.fpext.f128.f64(double f0x7FF4000000000000, metadata !"fpexcept.strict") #0
   ret fp128 %result
 }
 
@@ -596,7 +596,7 @@ define fp128 @fpext_nan_03() #0 {
 ; CHECK-NEXT:    ret fp128 +nan(0x4000000000000000000000000000)
 ;
 entry:
-  %result = call fp128 @llvm.experimental.constrained.fpext.f128.f64(double 0x7ff4000000000000, metadata !"fpexcept.ignore") #0
+  %result = call fp128 @llvm.experimental.constrained.fpext.f128.f64(double f0x7FF4000000000000, metadata !"fpexcept.ignore") #0
   ret fp128 %result
 }
 
@@ -606,7 +606,7 @@ define fp128 @fpext_nan_04() #0 {
 ; CHECK-NEXT:    ret fp128 +nan(0x4000000000000000000000000000)
 ;
 entry:
-  %result = call fp128 @llvm.experimental.constrained.fpext.f128.f64(double 0x7ff4000000000000, metadata !"fpexcept.maytrap") #0
+  %result = call fp128 @llvm.experimental.constrained.fpext.f128.f64(double f0x7FF4000000000000, metadata !"fpexcept.maytrap") #0
   ret fp128 %result
 }
 

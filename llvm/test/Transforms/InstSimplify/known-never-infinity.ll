@@ -10,7 +10,7 @@ define i1 @isKnownNeverInfinity_uitofp(i15 %x) {
 ; CHECK-NEXT:    ret i1 true
 ;
   %f = uitofp i15 %x to half
-  %r = fcmp une half %f, 0xH7c00
+  %r = fcmp une half %f, f0x7C00
   ret i1 %r
 }
 
@@ -24,7 +24,7 @@ define i1 @isNotKnownNeverInfinity_uitofp(i16 %x) {
 ; CHECK-NEXT:    ret i1 [[R]]
 ;
   %f = uitofp i16 %x to half
-  %r = fcmp une half %f, 0xH7c00
+  %r = fcmp une half %f, f0x7C00
   ret i1 %r
 }
 
@@ -34,7 +34,7 @@ define i1 @isKnownNeverNegativeInfinity_uitofp(i15 %x) {
 ; CHECK-NEXT:    ret i1 false
 ;
   %f = uitofp i15 %x to half
-  %r = fcmp oeq half %f, 0xHfc00
+  %r = fcmp oeq half %f, f0xFC00
   ret i1 %r
 }
 
@@ -46,7 +46,7 @@ define i1 @isNotKnownNeverNegativeInfinity_uitofp(i16 %x) {
 ; CHECK-NEXT:    ret i1 false
 ;
   %f = uitofp i16 %x to half
-  %r = fcmp oeq half %f, 0xHfc00
+  %r = fcmp oeq half %f, f0xFC00
   ret i1 %r
 }
 
@@ -59,7 +59,7 @@ define i1 @isKnownNeverInfinity_sitofp(i16 %x) {
 ; CHECK-NEXT:    ret i1 true
 ;
   %f = sitofp i16 %x to half
-  %r = fcmp une half %f, 0xH7c00
+  %r = fcmp une half %f, f0x7C00
   ret i1 %r
 }
 
@@ -73,7 +73,7 @@ define i1 @isNotKnownNeverInfinity_sitofp(i17 %x) {
 ; CHECK-NEXT:    ret i1 [[R]]
 ;
   %f = sitofp i17 %x to half
-  %r = fcmp une half %f, 0xH7c00
+  %r = fcmp une half %f, f0x7C00
   ret i1 %r
 }
 
@@ -83,7 +83,7 @@ define i1 @isKnownNeverNegativeInfinity_sitofp(i16 %x) {
 ; CHECK-NEXT:    ret i1 false
 ;
   %f = sitofp i16 %x to half
-  %r = fcmp oeq half %f, 0xHfc00
+  %r = fcmp oeq half %f, f0xFC00
   ret i1 %r
 }
 
@@ -97,7 +97,7 @@ define i1 @isNotKnownNeverNegativeInfinity_sitofp(i17 %x) {
 ; CHECK-NEXT:    ret i1 [[R]]
 ;
   %f = sitofp i17 %x to half
-  %r = fcmp oeq half %f, 0xHfc00
+  %r = fcmp oeq half %f, f0xFC00
   ret i1 %r
 }
 
@@ -641,7 +641,7 @@ define i1 @isKnownNeverInfinity_ceil_x86_fp80(x86_fp80 %x) {
 ;
   %a = fadd ninf x86_fp80 %x, %x
   %e = call x86_fp80 @llvm.ceil.f80(x86_fp80 %a)
-  %r = fcmp une x86_fp80 %e, 0xK7FFF8000000000000000
+  %r = fcmp une x86_fp80 %e, f0x7FFF8000000000000000
   ret i1 %r
 }
 

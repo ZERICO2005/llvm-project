@@ -55,7 +55,7 @@ define double @test_atan_snan() {
 ; CHECK-NEXT:    [[RES:%.*]] = call double @llvm.atan.f64(double +snan(0x1))
 ; CHECK-NEXT:    ret double [[RES]]
 ;
-  %res = call double @llvm.atan.f64(double 0x7ff0000000000001)
+  %res = call double @llvm.atan.f64(double f0x7FF0000000000001)
   ret double %res
 }
 

@@ -71,7 +71,7 @@ define double @fdim_inf_ninf() {
 ; CHECK-LABEL: define double @fdim_inf_ninf() {
 ; CHECK-NEXT:    ret double +inf
 ;
-  %dim = call double @fdim(double +inf, double 0x8000000000000000 )
+  %dim = call double @fdim(double +inf, double f0x8000000000000000 )
   ret double %dim
 }
 
@@ -130,7 +130,7 @@ define double @fdim_snan1() {
 ; CHECK-LABEL: define double @fdim_snan1() {
 ; CHECK-NEXT:    ret double +nan(0x4000000000000)
 ;
-  %dim = call double @fdim(double 0x7FF4000000000000, double 1.4)
+  %dim = call double @fdim(double f0x7FF4000000000000, double 1.4)
   ret double %dim
 }
 
@@ -138,7 +138,7 @@ define double @fdim_snan2() {
 ; CHECK-LABEL: define double @fdim_snan2() {
 ; CHECK-NEXT:    ret double +nan(0x4000000000000)
 ;
-  %dim = call double @fdim(double 1.7, double 0x7FF4000000000000)
+  %dim = call double @fdim(double 1.7, double f0x7FF4000000000000)
   ret double %dim
 }
 

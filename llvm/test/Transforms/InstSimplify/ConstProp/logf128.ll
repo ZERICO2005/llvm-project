@@ -9,7 +9,7 @@ define fp128 @log_e_64(){
 ; CHECK-LABEL: define fp128 @log_e_64() {
 ; CHECK-NEXT:    ret fp128 f0x40010A2B23F3BAB73000000000000000
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xL00000000000000004005000000000000)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0x40050000000000000000000000000000)
   ret fp128 %A
 }
 
@@ -17,7 +17,7 @@ define fp128 @log_e_smallest_positive_subnormal_number(){
 ; CHECK-LABEL: define fp128 @log_e_smallest_positive_subnormal_number() {
 ; CHECK-NEXT:    ret fp128 f0xC00C6546282207803000000000000000
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xL00000000000000010000000000000000)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0x00000000000000000000000000000001)
   ret fp128 %A
 }
 
@@ -25,7 +25,7 @@ define fp128 @log_e_largest_subnormal_number(){
 ; CHECK-LABEL: define fp128 @log_e_largest_subnormal_number() {
 ; CHECK-NEXT:    ret fp128 f0xC00C62D918CE2421D000000000000000
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xLFFFFFFFFFFFFFFFF0000FFFFFFFFFFFF)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0x0000FFFFFFFFFFFFFFFFFFFFFFFFFFFF)
   ret fp128 %A
 }
 
@@ -34,7 +34,7 @@ define fp128 @log_e_smallest_positive_normal_number(){
 ; CHECK-LABEL: define fp128 @log_e_smallest_positive_normal_number() {
 ; CHECK-NEXT:    ret fp128 f0xC00C62D918CE2421D000000000000000
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xL00000000000000000001000000000000)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0x00010000000000000000000000000000)
   ret fp128 %A
 }
 
@@ -42,7 +42,7 @@ define fp128 @log_e_largest_normal_number(){
 ; CHECK-LABEL: define fp128 @log_e_largest_normal_number() {
 ; CHECK-NEXT:    ret fp128 f0x400C62E42FEFA39EF000000000000000
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xLFFFFFFFFFFFFFFFF7FFEFFFFFFFFFFFF)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0x7FFEFFFFFFFFFFFFFFFFFFFFFFFFFFFF)
   ret fp128 %A
 }
 
@@ -50,7 +50,7 @@ define fp128 @log_e_largest_number_less_than_one(){
 ; CHECK-LABEL: define fp128 @log_e_largest_number_less_than_one() {
 ; CHECK-NEXT:    ret fp128 f0xBF8E0000000000000000000000000000
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xLFFFFFFFFFFFFFFFF3FFEFFFFFFFFFFFF)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0x3FFEFFFFFFFFFFFFFFFFFFFFFFFFFFFF)
   ret fp128 %A
 }
 
@@ -58,7 +58,7 @@ define fp128 @log_e_1(){
 ; CHECK-LABEL: define fp128 @log_e_1() {
 ; CHECK-NEXT:    ret fp128 0.000000e+00
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xL00000000000000003FFF000000000000)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0x3FFF0000000000000000000000000000)
   ret fp128 %A
 }
 
@@ -66,7 +66,7 @@ define fp128 @log_e_smallest_number_larger_than_one(){
 ; CHECK-LABEL: define fp128 @log_e_smallest_number_larger_than_one() {
 ; CHECK-NEXT:    ret fp128 f0x3F8F0000000000000000000000000000
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xL00000000000000013FFF000000000000)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0x3FFF0000000000000000000000000001)
   ret fp128 %A
 }
 
@@ -74,7 +74,7 @@ define fp128 @log_e_negative_2(){
 ; CHECK-LABEL: define fp128 @log_e_negative_2() {
 ; CHECK-NEXT:    ret fp128 0.000000e+00{{[7|F]}}FFF800000000000
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xL0000000000000000C000000000000000)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0xC0000000000000000000000000000000)
   ret fp128 %A
 }
 
@@ -82,7 +82,7 @@ define fp128 @log_e_0(){
 ; CHECK-LABEL: define fp128 @log_e_0() {
 ; CHECK-NEXT:    ret fp128 -inf
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xL00000000000000000000000000000000)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0x00000000000000000000000000000000)
   ret fp128 %A
 }
 
@@ -90,7 +90,7 @@ define fp128 @log_e_negative_0(){
 ; CHECK-LABEL: define fp128 @log_e_negative_0() {
 ; CHECK-NEXT:    ret fp128 -inf
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xL00000000000000008000000000000000)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0x80000000000000000000000000000000)
   ret fp128 %A
 }
 
@@ -98,7 +98,7 @@ define fp128 @log_e_infinity(){
 ; CHECK-LABEL: define fp128 @log_e_infinity() {
 ; CHECK-NEXT:    ret fp128 +inf
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xL00000000000000007FFF000000000000)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0x7FFF0000000000000000000000000000)
   ret fp128 %A
 }
 
@@ -106,7 +106,7 @@ define fp128 @log_e_negative_infinity(){
 ; CHECK-LABEL: define fp128 @log_e_negative_infinity() {
 ; CHECK-NEXT:    ret fp128 0.000000e+00{{[7|F]}}FFF800000000000
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xL0000000000000000FFFF000000000000)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0xFFFF0000000000000000000000000000)
   ret fp128 %A
 }
 
@@ -114,7 +114,7 @@ define fp128 @log_e_nan(){
 ; CHECK-LABEL: define fp128 @log_e_nan() {
 ; CHECK-NEXT:    ret fp128 +nan(0x10000000000000000)
 ;
-  %A = call fp128 @llvm.log.f128(fp128 noundef 0xL00000000000000007FFF000000000001)
+  %A = call fp128 @llvm.log.f128(fp128 noundef f0x7FFF0000000000010000000000000000)
   ret fp128 %A
 }
 
@@ -122,7 +122,7 @@ define <2 x fp128> @log_e_negative_2_vector(){
 ; CHECK-LABEL: define <2 x fp128> @log_e_negative_2_vector() {
 ; CHECK-NEXT:    ret <2 x fp128> <fp128 0.000000e+00{{[7|F]}}FFF800000000000, fp128 0.000000e+00{{[7|F]}}FFF800000000000>
 ;
-  %A = call <2 x fp128> @llvm.log.v2f128(<2 x fp128> <fp128 0xL0000000000000000C000000000000000, fp128 0xL0000000000000000C000000000000001>)
+  %A = call <2 x fp128> @llvm.log.v2f128(<2 x fp128> <fp128 f0xC0000000000000000000000000000000, fp128 f0xC0000000000000010000000000000000>)
   ret <2 x fp128> %A
 }
 
@@ -131,7 +131,7 @@ define fp128 @logl_e_64(){
 ; CHECK-NEXT:    [[A:%.*]] = call fp128 @logl(fp128 noundef 6.400000e+01)
 ; CHECK-NEXT:    ret fp128 f0x40010A2B23F3BAB73000000000000000
 ;
-  %A = call fp128 @logl(fp128 noundef 0xL00000000000000004005000000000000)
+  %A = call fp128 @logl(fp128 noundef f0x40050000000000000000000000000000)
   ret fp128 %A
 }
 
@@ -140,7 +140,7 @@ define fp128 @logl_e_0(){
 ; CHECK-NEXT:    [[A:%.*]] = call fp128 @logl(fp128 noundef 0.000000e+00)
 ; CHECK-NEXT:    ret fp128 [[A]]
 ;
-  %A = call fp128 @logl(fp128 noundef 0xL00000000000000000000000000000000)
+  %A = call fp128 @logl(fp128 noundef f0x00000000000000000000000000000000)
   ret fp128 %A
 }
 
@@ -149,7 +149,7 @@ define fp128 @logl_e_infinity(){
 ; CHECK-NEXT:    [[A:%.*]] = call fp128 @logl(fp128 noundef +inf)
 ; CHECK-NEXT:    ret fp128 +inf
 ;
-  %A = call fp128 @logl(fp128 noundef 0xL00000000000000007FFF000000000000)
+  %A = call fp128 @logl(fp128 noundef f0x7FFF0000000000000000000000000000)
   ret fp128 %A
 }
 
@@ -158,7 +158,7 @@ define fp128 @logl_e_nan(){
 ; CHECK-NEXT:    [[A:%.*]] = call fp128 @logl(fp128 noundef +snan(0x10000000000000000))
 ; CHECK-NEXT:    ret fp128 [[A]]
 ;
-  %A = call fp128 @logl(fp128 noundef 0xL00000000000000007FFF000000000001)
+  %A = call fp128 @logl(fp128 noundef f0x7FFF0000000000010000000000000000)
   ret fp128 %A
 }
 
@@ -168,6 +168,6 @@ define fp128 @logl_e_negative_2(){
 ; CHECK-NEXT:    [[A:%.*]] = call fp128 @logl(fp128 noundef -2.000000e+00)
 ; CHECK-NEXT:    ret fp128 [[A]]
 ;
-  %A = call fp128 @logl(fp128 noundef 0xL0000000000000000C000000000000000)
+  %A = call fp128 @logl(fp128 noundef f0xC0000000000000000000000000000000)
   ret fp128 %A
 }

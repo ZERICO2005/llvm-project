@@ -517,7 +517,7 @@ define half @test_si_si_i16_add_C_overflow(i16 noundef %x_in) {
 ;
   %x = or i16 %x_in, -2048
   %xf = sitofp i16 %x to half
-  %r = fadd half %xf, 0xH7840
+  %r = fadd half %xf, f0x7840
   ret half %r
 }
 
