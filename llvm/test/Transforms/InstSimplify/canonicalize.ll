@@ -371,7 +371,7 @@ define double @canonicalize_0x00000000000001_f64() {
 ; CHECK-LABEL: @canonicalize_0x00000000000001_f64(
 ; CHECK-NEXT:    ret double 4.940660e-324
 ;
-  %ret = call double @llvm.canonicalize.f64(double 0x00000000000001)
+  %ret = call double @llvm.canonicalize.f64(double f0x0000000000000001)
   ret double %ret
 }
 
@@ -415,7 +415,7 @@ define half @canonicalize_0x0001_f16() {
 ; CHECK-LABEL: @canonicalize_0x0001_f16(
 ; CHECK-NEXT:    ret half 5.960460e-08
 ;
-  %ret = call half @llvm.canonicalize.f16(half 0xH0001)
+  %ret = call half @llvm.canonicalize.f16(half f0x0001)
   ret half %ret
 }
 
@@ -423,7 +423,7 @@ define half @canonicalize_inf_f16() {
 ; CHECK-LABEL: @canonicalize_inf_f16(
 ; CHECK-NEXT:    ret half +inf
 ;
-  %ret = call half @llvm.canonicalize.f16(half 0xH7C00)
+  %ret = call half @llvm.canonicalize.f16(half f0x7C00)
   ret half %ret
 }
 
@@ -431,7 +431,7 @@ define half @canonicalize_neg_inf_f16() {
 ; CHECK-LABEL: @canonicalize_neg_inf_f16(
 ; CHECK-NEXT:    ret half -inf
 ;
-  %ret = call half @llvm.canonicalize.f16(half 0xHFC00)
+  %ret = call half @llvm.canonicalize.f16(half f0xFC00)
   ret half %ret
 }
 
@@ -443,7 +443,7 @@ define fp128 @canonicalize_zero_fp128() {
 ; CHECK-LABEL: @canonicalize_zero_fp128(
 ; CHECK-NEXT:    ret fp128 0.000000e+00
 ;
-  %ret = call fp128 @llvm.canonicalize.fp128(fp128 0xL00000000000000000000000000000000)
+  %ret = call fp128 @llvm.canonicalize.fp128(fp128 f0x00000000000000000000000000000000)
   ret fp128 %ret
 }
 
@@ -451,7 +451,7 @@ define fp128 @canonicalize_1.0_fp128() {
 ; CHECK-LABEL: @canonicalize_1.0_fp128(
 ; CHECK-NEXT:    ret fp128 1.000000e+00
 ;
-  %ret = call fp128 @llvm.canonicalize.fp128(fp128 0xL00000000000000003FFF000000000000)
+  %ret = call fp128 @llvm.canonicalize.fp128(fp128 f0x3FFF0000000000000000000000000000)
   ret fp128 %ret
 }
 
@@ -459,7 +459,7 @@ define fp128 @canonicalize_0x00000000000000000000000000000001_fp128() {
 ; CHECK-LABEL: @canonicalize_0x00000000000000000000000000000001_fp128(
 ; CHECK-NEXT:    ret fp128 f0x00000000000000010000000000000000
 ;
-  %ret = call fp128 @llvm.canonicalize.fp128(fp128 0xL00000000000000000000000000000001)
+  %ret = call fp128 @llvm.canonicalize.fp128(fp128 f0x00000000000000010000000000000000)
   ret fp128 %ret
 }
 
@@ -467,7 +467,7 @@ define fp128 @canonicalize_inf_fp128() {
 ; CHECK-LABEL: @canonicalize_inf_fp128(
 ; CHECK-NEXT:    ret fp128 +inf
 ;
-  %ret = call fp128 @llvm.canonicalize.fp128(fp128 0xL00000000000000007FFF000000000000)
+  %ret = call fp128 @llvm.canonicalize.fp128(fp128 f0x7FFF0000000000000000000000000000)
   ret fp128 %ret
 }
 
@@ -475,7 +475,7 @@ define fp128 @canonicalize_neg_inf_fp128() {
 ; CHECK-LABEL: @canonicalize_neg_inf_fp128(
 ; CHECK-NEXT:    ret fp128 -inf
 ;
-  %ret = call fp128 @llvm.canonicalize.fp128(fp128 0xL0000000000000000FFFF000000000000)
+  %ret = call fp128 @llvm.canonicalize.fp128(fp128 f0xFFFF0000000000000000000000000000)
   ret fp128 %ret
 }
 
@@ -484,7 +484,7 @@ define fp128 @canonicalize_nan_fp128() {
 ; CHECK-NEXT:    [[RET:%.*]] = call fp128 @llvm.canonicalize.f128(fp128 +qnan)
 ; CHECK-NEXT:    ret fp128 [[RET]]
 ;
-  %ret = call fp128 @llvm.canonicalize.fp128(fp128 0xL00000000000000007FFF800000000000)
+  %ret = call fp128 @llvm.canonicalize.fp128(fp128 f0x7FFF8000000000000000000000000000)
   ret fp128 %ret
 }
 
@@ -512,7 +512,7 @@ define bfloat @canonicalize_0x0001_bf16() {
 ; CHECK-LABEL: @canonicalize_0x0001_bf16(
 ; CHECK-NEXT:    ret bfloat 9.183550e-41
 ;
-  %ret = call bfloat @llvm.canonicalize.bf16(bfloat 0xR0001)
+  %ret = call bfloat @llvm.canonicalize.bf16(bfloat f0x0001)
   ret bfloat %ret
 }
 
@@ -520,7 +520,7 @@ define bfloat @canonicalize_inf_bf16() {
 ; CHECK-LABEL: @canonicalize_inf_bf16(
 ; CHECK-NEXT:    ret bfloat +inf
 ;
-  %ret = call bfloat @llvm.canonicalize.bf16(bfloat 0xR7F80)
+  %ret = call bfloat @llvm.canonicalize.bf16(bfloat f0x7F80)
   ret bfloat %ret
 }
 
@@ -528,7 +528,7 @@ define bfloat @canonicalize_neg_inf_bf16() {
 ; CHECK-LABEL: @canonicalize_neg_inf_bf16(
 ; CHECK-NEXT:    ret bfloat -inf
 ;
-  %ret = call bfloat @llvm.canonicalize.bf16(bfloat 0xRFF80)
+  %ret = call bfloat @llvm.canonicalize.bf16(bfloat f0xFF80)
   ret bfloat %ret
 }
 
@@ -537,7 +537,7 @@ define bfloat @canonicalize_nan_bf16() {
 ; CHECK-NEXT:    [[RET:%.*]] = call bfloat @llvm.canonicalize.bf16(bfloat +qnan)
 ; CHECK-NEXT:    ret bfloat [[RET]]
 ;
-  %ret = call bfloat @llvm.canonicalize.bf16(bfloat 0xR7FC0)
+  %ret = call bfloat @llvm.canonicalize.bf16(bfloat f0x7FC0)
   ret bfloat %ret
 }
 
@@ -545,7 +545,7 @@ define bfloat @canonicalize_0xff_bf16() {
 ; CHECK-LABEL: @canonicalize_0xff_bf16(
 ; CHECK-NEXT:    ret bfloat 2.341810e-38
 ;
-  %ret = call bfloat @llvm.canonicalize.bf16(bfloat 0xR00FF)
+  %ret = call bfloat @llvm.canonicalize.bf16(bfloat f0x00FF)
   ret bfloat %ret
 }
 
@@ -573,7 +573,7 @@ define x86_fp80 @canonicalize_zero_f80() {
 ; CHECK-LABEL: @canonicalize_zero_f80(
 ; CHECK-NEXT:    ret x86_fp80 0.000000e+00
 ;
-  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 0xK00000000000000000000)
+  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 f0x00000000000000000000)
   ret x86_fp80 %ret
 }
 
@@ -581,7 +581,7 @@ define x86_fp80 @canonicalize_negzero_f80() {
 ; CHECK-LABEL: @canonicalize_negzero_f80(
 ; CHECK-NEXT:    ret x86_fp80 -0.000000e+00
 ;
-  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 0xK80000000000000000000)
+  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 f0x80000000000000000000)
   ret x86_fp80 %ret
 }
 
@@ -590,7 +590,7 @@ define x86_fp80 @canonicalize_inf_f80() {
 ; CHECK-NEXT:    [[RET:%.*]] = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 +inf)
 ; CHECK-NEXT:    ret x86_fp80 [[RET]]
 ;
-  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 0xK7FFF8000000000000000)
+  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 f0x7FFF8000000000000000)
   ret x86_fp80 %ret
 }
 
@@ -599,7 +599,7 @@ define x86_fp80 @canonicalize_ninf_f80() {
 ; CHECK-NEXT:    [[RET:%.*]] = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 -inf)
 ; CHECK-NEXT:    ret x86_fp80 [[RET]]
 ;
-  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 0xKFFFF8000000000000000)
+  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 f0xFFFF8000000000000000)
   ret x86_fp80 %ret
 }
 
@@ -608,7 +608,7 @@ define x86_fp80 @canonicalize_qnan_f80() {
 ; CHECK-NEXT:    [[RET:%.*]] = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 -qnan)
 ; CHECK-NEXT:    ret x86_fp80 [[RET]]
 ;
-  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 0xKFFFFC000000000000000)
+  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 f0xFFFFC000000000000000)
   ret x86_fp80 %ret
 }
 
@@ -617,7 +617,7 @@ define x86_fp80 @canonicalize_snan_f80() {
 ; CHECK-NEXT:    [[RET:%.*]] = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 -nan(0x2000000000000000))
 ; CHECK-NEXT:    ret x86_fp80 [[RET]]
 ;
-  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 0xKFFFFE000000000000000)
+  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 f0xFFFFE000000000000000)
   ret x86_fp80 %ret
 }
 
@@ -626,7 +626,7 @@ define x86_fp80 @canonicalize_1.0_f80() {
 ; CHECK-NEXT:    [[RET:%.*]] = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 1.000000e+00)
 ; CHECK-NEXT:    ret x86_fp80 [[RET]]
 ;
-  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 0xK3FFF8000000000000000)
+  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 f0x3FFF8000000000000000)
   ret x86_fp80 %ret
 }
 
@@ -635,7 +635,7 @@ define x86_fp80 @canonicalize_neg1.0_f80() {
 ; CHECK-NEXT:    [[RET:%.*]] = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 -1.000000e+00)
 ; CHECK-NEXT:    ret x86_fp80 [[RET]]
 ;
-  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 0xKBFFF8000000000000000)
+  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 f0xBFFF8000000000000000)
   ret x86_fp80 %ret
 }
 
@@ -644,7 +644,7 @@ define x86_fp80 @canonicalize_0xK00000000000000000001_f80() {
 ; CHECK-NEXT:    [[RET:%.*]] = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 3.645200e-4951)
 ; CHECK-NEXT:    ret x86_fp80 [[RET]]
 ;
-  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 0xK00000000000000000001)
+  %ret = call x86_fp80 @llvm.canonicalize.f80(x86_fp80 f0x00000000000000000001)
   ret x86_fp80 %ret
 }
 
@@ -672,7 +672,7 @@ define ppc_fp128 @canonicalize_zero_ppcf128() {
 ; CHECK-LABEL: @canonicalize_zero_ppcf128(
 ; CHECK-NEXT:    ret ppc_fp128 0.000000e+00
 ;
-  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 0xM00000000000000000000000000000000)
+  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 f0x00000000000000000000000000000000)
   ret ppc_fp128 %ret
 }
 
@@ -680,7 +680,7 @@ define ppc_fp128 @canonicalize_negzero_ppcf128() {
 ; CHECK-LABEL: @canonicalize_negzero_ppcf128(
 ; CHECK-NEXT:    ret ppc_fp128 -0.000000e+00
 ;
-  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 0xM80000000000000000000000000000000)
+  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 f0x00000000000000008000000000000000)
   ret ppc_fp128 %ret
 }
 
@@ -688,7 +688,7 @@ define ppc_fp128 @canonicalize_noncanonical_zero_0_ppcf128() {
 ; CHECK-LABEL: @canonicalize_noncanonical_zero_0_ppcf128(
 ; CHECK-NEXT:    ret ppc_fp128 0.000000e+00
 ;
-  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 0xM0000000000000000ffffffffffffffff)
+  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 f0xFFFFFFFFFFFFFFFF0000000000000000)
   ret ppc_fp128 %ret
 }
 
@@ -696,7 +696,7 @@ define ppc_fp128 @canonicalize_noncanonical_zero_1_ppcf128() {
 ; CHECK-LABEL: @canonicalize_noncanonical_zero_1_ppcf128(
 ; CHECK-NEXT:    ret ppc_fp128 0.000000e+00
 ;
-  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 0xM00000000000000000000000000000001)
+  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 f0x00000000000000010000000000000000)
   ret ppc_fp128 %ret
 }
 
@@ -704,7 +704,7 @@ define ppc_fp128 @canonicalize_noncanonical_negzero_0_ppcf128() {
 ; CHECK-LABEL: @canonicalize_noncanonical_negzero_0_ppcf128(
 ; CHECK-NEXT:    ret ppc_fp128 -0.000000e+00
 ;
-  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 0xM8000000000000000ffffffffffffffff)
+  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 f0xFFFFFFFFFFFFFFFF8000000000000000)
   ret ppc_fp128 %ret
 }
 
@@ -713,7 +713,7 @@ define ppc_fp128 @canonicalize_inf_ppcf128() {
 ; CHECK-NEXT:    [[RET:%.*]] = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 +inf)
 ; CHECK-NEXT:    ret ppc_fp128 [[RET]]
 ;
-  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 0xM7FF00000000000000000000000000000)
+  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 f0x00000000000000007FF0000000000000)
   ret ppc_fp128 %ret
 }
 
@@ -722,7 +722,7 @@ define ppc_fp128 @canonicalize_neginf_ppcf128() {
 ; CHECK-NEXT:    [[RET:%.*]] = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 -inf)
 ; CHECK-NEXT:    ret ppc_fp128 [[RET]]
 ;
-  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 0xMFFF00000000000000000000000000000)
+  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 f0x0000000000000000FFF0000000000000)
   ret ppc_fp128 %ret
 }
 
@@ -731,7 +731,7 @@ define ppc_fp128 @canonicalize_qnan_ppcf128() {
 ; CHECK-NEXT:    [[RET:%.*]] = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 -qnan)
 ; CHECK-NEXT:    ret ppc_fp128 [[RET]]
 ;
-  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 0xMFFF80000000000000000000000000000)
+  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 f0x0000000000000000FFF8000000000000)
   ret ppc_fp128 %ret
 }
 
@@ -740,7 +740,7 @@ define ppc_fp128 @canonicalize_snan_ppcf128() {
 ; CHECK-NEXT:    [[RET:%.*]] = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 -nan(0x4000000000000))
 ; CHECK-NEXT:    ret ppc_fp128 [[RET]]
 ;
-  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 0xMFFFC0000000000000000000000000000)
+  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 f0x0000000000000000FFFC000000000000)
   ret ppc_fp128 %ret
 }
 
@@ -749,7 +749,7 @@ define ppc_fp128 @canonicalize_1.0_ppcf128() {
 ; CHECK-NEXT:    [[RET:%.*]] = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 1.000000e+00)
 ; CHECK-NEXT:    ret ppc_fp128 [[RET]]
 ;
-  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 0xM3FF00000000000000000000000000000)
+  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 f0x00000000000000003FF0000000000000)
   ret ppc_fp128 %ret
 }
 
@@ -758,7 +758,7 @@ define ppc_fp128 @canonicalize_neg1.0_ppcf128() {
 ; CHECK-NEXT:    [[RET:%.*]] = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 -1.000000e+00)
 ; CHECK-NEXT:    ret ppc_fp128 [[RET]]
 ;
-  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 0xMBFF00000000000000000000000000000)
+  %ret = call ppc_fp128 @llvm.canonicalize.ppcf128(ppc_fp128 f0x0000000000000000BFF0000000000000)
   ret ppc_fp128 %ret
 }
 

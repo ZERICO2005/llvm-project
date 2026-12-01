@@ -912,7 +912,7 @@ define double @fmul_fadd_fdiv_distribute2(double %x) {
 ;
   %t1 = fdiv reassoc double %x, 3.0
   %t2 = fadd reassoc double %t1, 5.0
-  %t3 = fmul reassoc double %t2, 0x10000000000000
+  %t3 = fmul reassoc double %t2, f0x0010000000000000
   ret double %t3
 }
 
@@ -927,7 +927,7 @@ define double @fmul_fadd_fdiv_distribute3(double %x) {
 ;
   %t1 = fdiv reassoc double %x, 3.0
   %t2 = fadd reassoc double %t1, 5.0
-  %t3 = fmul reassoc double %t2, 0x10000000000000
+  %t3 = fmul reassoc double %t2, f0x0010000000000000
   ret double %t3
 }
 

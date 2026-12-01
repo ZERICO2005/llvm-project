@@ -123,7 +123,7 @@ define nofpclass(pinf) half @ret_nofpclass_pinf__fadd_select_unknown_or_pinf__un
 ; CHECK-NEXT:    [[ADD:%.*]] = fadd half [[X_OR_PINF]], [[Y]]
 ; CHECK-NEXT:    ret half [[ADD]]
 ;
-  %x.or.pinf = select i1 %cond, half %x, half 0xH7C00
+  %x.or.pinf = select i1 %cond, half %x, half f0x7C00
   %add = fadd half %x.or.pinf, %y
   ret half %add
 }
@@ -135,7 +135,7 @@ define nofpclass(pinf) half @ret_nofpclass_pinf__fadd_unknown__select_unknown_or
 ; CHECK-NEXT:    [[ADD:%.*]] = fadd half [[X]], [[Y_OR_PINF]]
 ; CHECK-NEXT:    ret half [[ADD]]
 ;
-  %y.or.pinf = select i1 %cond, half %y, half 0xH7C00
+  %y.or.pinf = select i1 %cond, half %y, half f0x7C00
   %add = fadd half %x, %y.or.pinf
   ret half %add
 }
@@ -174,8 +174,8 @@ define nofpclass(pinf) half @ret_nofpclass_pinf__fadd_select_unknown_or_pinf(i1 
 ; CHECK-NEXT:    [[TMP1:%.*]] = fadd half [[X]], [[Y]]
 ; CHECK-NEXT:    ret half [[TMP1]]
 ;
-  %x.or.pinf = select i1 %cond, half %x, half 0xH7C00
-  %y.or.pinf = select i1 %cond, half %y, half 0xH7C00
+  %x.or.pinf = select i1 %cond, half %x, half f0x7C00
+  %y.or.pinf = select i1 %cond, half %y, half f0x7C00
   %add = fadd half %x.or.pinf, %y.or.pinf
   ret half %add
 }
@@ -186,8 +186,8 @@ define nofpclass(ninf) half @ret_nofpclass_ninf__fadd_select_unknown_or_ninf(i1 
 ; CHECK-NEXT:    [[TMP1:%.*]] = fadd half [[X]], [[Y]]
 ; CHECK-NEXT:    ret half [[TMP1]]
 ;
-  %x.or.ninf = select i1 %cond, half %x, half 0xHFC00
-  %y.or.ninf = select i1 %cond, half %y, half 0xHFC00
+  %x.or.ninf = select i1 %cond, half %x, half f0xFC00
+  %y.or.ninf = select i1 %cond, half %y, half f0xFC00
   %add = fadd half %x.or.ninf, %y.or.ninf
   ret half %add
 }

@@ -5,7 +5,7 @@ define bfloat @bfloat_to_half() {
 ; CHECK-LABEL: define bfloat @bfloat_to_half() {
 ; CHECK-NEXT:    ret bfloat 2.658460e+36
 ;
-  %val = bitcast half 0xH7C00 to bfloat
+  %val = bitcast half f0x7C00 to bfloat
   ret bfloat %val
 }
 
@@ -13,7 +13,7 @@ define <2 x bfloat> @bfloat_to_half_vec() {
 ; CHECK-LABEL: define <2 x bfloat> @bfloat_to_half_vec() {
 ; CHECK-NEXT:    ret <2 x bfloat> splat (bfloat 2.658460e+36)
 ;
-  %val = bitcast <2 x half> splat (half 0xH7C00) to <2 x bfloat>
+  %val = bitcast <2 x half> splat (half f0x7C00) to <2 x bfloat>
   ret <2 x bfloat> %val
 }
 
@@ -21,7 +21,7 @@ define half @half_to_bfloat() {
 ; CHECK-LABEL: define half @half_to_bfloat() {
 ; CHECK-NEXT:    ret half +inf
 ;
-  %val = bitcast bfloat 0xR7C00 to half
+  %val = bitcast bfloat f0x7C00 to half
   ret half %val
 }
 
@@ -29,7 +29,7 @@ define <2 x half> @half_to_bfloat_vec() {
 ; CHECK-LABEL: define <2 x half> @half_to_bfloat_vec() {
 ; CHECK-NEXT:    ret <2 x half> splat (half +inf)
 ;
-  %val = bitcast <2 x bfloat> splat (bfloat 0xR7C00) to <2 x half>
+  %val = bitcast <2 x bfloat> splat (bfloat f0x7C00) to <2 x half>
   ret <2 x half> %val
 }
 
@@ -37,7 +37,7 @@ define half @recursive() {
 ; CHECK-LABEL: define half @recursive() {
 ; CHECK-NEXT:    ret half +inf
 ;
-  %first = bitcast bfloat 0xR7C00 to half
+  %first = bitcast bfloat f0x7C00 to half
   %second = bitcast half %first to bfloat
   %third = bitcast bfloat %second to half
   ret half %third

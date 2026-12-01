@@ -245,7 +245,7 @@ define <4 x double> @fdiv_op1_constant_fsub_vec(<4 x double> %x) {
 ; CHECK-NEXT:    [[R:%.*]] = fdiv <4 x double> [[X:%.*]], <double 4.200000e+01, double +nan(0xABCD000), double +inf, double poison>
 ; CHECK-NEXT:    ret <4 x double> [[R]]
 ;
-  %d = fdiv <4 x double> %x, <double -42.0, double 0xFFF800000ABCD000, double -inf, double poison>
+  %d = fdiv <4 x double> %x, <double -42.0, double f0xFFF800000ABCD000, double -inf, double poison>
   %r = fsub <4 x double> <double -0.0, double -0.0, double -0.0, double -0.0>, %d
   ret <4 x double> %r
 }
@@ -255,7 +255,7 @@ define <4 x double> @fdiv_op1_constant_fneg_vec(<4 x double> %x) {
 ; CHECK-NEXT:    [[R:%.*]] = fdiv <4 x double> [[X:%.*]], <double 4.200000e+01, double +nan(0xABCD000), double +inf, double poison>
 ; CHECK-NEXT:    ret <4 x double> [[R]]
 ;
-  %d = fdiv <4 x double> %x, <double -42.0, double 0xFFF800000ABCD000, double -inf, double poison>
+  %d = fdiv <4 x double> %x, <double -42.0, double f0xFFF800000ABCD000, double -inf, double poison>
   %r = fneg <4 x double> %d
   ret <4 x double> %r
 }

@@ -1346,7 +1346,7 @@ define double @fma_nan_op1(double %x, double %y) {
 ; CHECK-LABEL: @fma_nan_op1(
 ; CHECK-NEXT:    ret double +nan(0x1)
 ;
-  %r = call double @llvm.fma.f64(double %x, double 0x7ff8000000000001, double %y)
+  %r = call double @llvm.fma.f64(double %x, double f0x7FF8000000000001, double %y)
   ret double %r
 }
 
@@ -1354,7 +1354,7 @@ define double @fma_nan_op2(double %x, double %y) {
 ; CHECK-LABEL: @fma_nan_op2(
 ; CHECK-NEXT:    ret double +nan(0x2)
 ;
-  %r = call double @llvm.fma.f64(double %x, double %y, double 0x7ff8000000000002)
+  %r = call double @llvm.fma.f64(double %x, double %y, double f0x7FF8000000000002)
   ret double %r
 }
 
@@ -1362,7 +1362,7 @@ define double @fmuladd_nan_op0_op1(double %x) {
 ; CHECK-LABEL: @fmuladd_nan_op0_op1(
 ; CHECK-NEXT:    ret double +nan(0x1234)
 ;
-  %r = call double @llvm.fmuladd.f64(double 0x7ff8000000001234, double 0x7ff800000000dead, double %x)
+  %r = call double @llvm.fmuladd.f64(double f0x7FF8000000001234, double f0x7FF800000000DEAD, double %x)
   ret double %r
 }
 
@@ -1370,7 +1370,7 @@ define double @fmuladd_nan_op0_op2(double %x) {
 ; CHECK-LABEL: @fmuladd_nan_op0_op2(
 ; CHECK-NEXT:    ret double +nan(0x5678)
 ;
-  %r = call double @llvm.fmuladd.f64(double 0x7ff8000000005678, double %x, double 0x7ff800000000dead)
+  %r = call double @llvm.fmuladd.f64(double f0x7FF8000000005678, double %x, double f0x7FF800000000DEAD)
   ret double %r
 }
 
@@ -1378,7 +1378,7 @@ define double @fmuladd_nan_op1_op2(double %x) {
 ; CHECK-LABEL: @fmuladd_nan_op1_op2(
 ; CHECK-NEXT:    ret double +nan(0xAAAAAAAA)
 ;
-  %r = call double @llvm.fmuladd.f64(double %x, double 0x7ff80000aaaaaaaa, double 0x7ff800000000dead)
+  %r = call double @llvm.fmuladd.f64(double %x, double f0x7FF80000AAAAAAAA, double f0x7FF800000000DEAD)
   ret double %r
 }
 

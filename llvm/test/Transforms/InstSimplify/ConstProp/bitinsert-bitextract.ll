@@ -262,7 +262,7 @@ define b128 @bitinsert_full_width_ppc_fp128() {
 ; CHECK-LABEL: define b128 @bitinsert_full_width_ppc_fp128() {
 ; CHECK-NEXT:    ret b128 bitcast (ppc_fp128 1.000000e+00 to b128)
 ;
-  %r = bitinsert b128 0, ppc_fp128 0xM3FF00000000000000000000000000000, i32 0
+  %r = bitinsert b128 0, ppc_fp128 f0x00000000000000003FF0000000000000, i32 0
   ret b128 %r
 }
 
@@ -374,7 +374,7 @@ define b256 @neg_bitinsert_ppc_fp128() {
 ; CHECK-NEXT:    [[R:%.*]] = bitinsert b256 0, ppc_fp128 1.000000e+00, i32 0
 ; CHECK-NEXT:    ret b256 [[R]]
 ;
-  %r = bitinsert b256 0, ppc_fp128 0xM3FF00000000000000000000000000000, i32 0
+  %r = bitinsert b256 0, ppc_fp128 f0x00000000000000003FF0000000000000, i32 0
   ret b256 %r
 }
 

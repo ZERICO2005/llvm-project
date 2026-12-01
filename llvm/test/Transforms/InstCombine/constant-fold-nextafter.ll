@@ -11,14 +11,14 @@
 @flt_neg_max = constant float f0xFF7FFFFF, align 4
 @flt_neg_infinity = constant float -inf, align 4
 @dbl_nan = constant double +qnan, align 8
-@dbl_snan = constant double 0x7FF0000000000001, align 8
+@dbl_snan = constant double f0x7FF0000000000001, align 8
 @dbl_pos_min_subnormal = constant double 4.940660e-324, align 8
-@dbl_pos_min_normal = constant double 0x10000000000000, align 8
-@dbl_pos_max = constant double 0x7FEFFFFFFFFFFFFF, align 8
+@dbl_pos_min_normal = constant double f0x0010000000000000, align 8
+@dbl_pos_max = constant double f0x7FEFFFFFFFFFFFFF, align 8
 @dbl_pos_infinity = constant double +inf, align 8
 @dbl_neg_min_subnormal = constant double -4.940660e-324, align 8
-@dbl_neg_min_normal = constant double 0x8010000000000000, align 8
-@dbl_neg_max = constant double 0xFFEFFFFFFFFFFFFF, align 8
+@dbl_neg_min_normal = constant double f0x8010000000000000, align 8
+@dbl_neg_max = constant double f0xFFEFFFFFFFFFFFFF, align 8
 @dbl_neg_infinity = constant double -inf, align 8
 
 define double @nextafter_up_direction() {

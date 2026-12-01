@@ -48,7 +48,7 @@ define i1 @fpext_constant_lossy(float %a) {
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
   %ext = fpext float %a to double
-  %cmp = fcmp ogt double %ext, 0x3FF0000000000001 ; more precision than float.
+  %cmp = fcmp ogt double %ext, f0x3FF0000000000001 ; more precision than float.
   ret i1 %cmp
 }
 
@@ -274,7 +274,7 @@ define i1 @test7(float %x) {
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
   %ext = fpext float %x to ppc_fp128
-  %cmp = fcmp ogt ppc_fp128 %ext, 0xM00000000000000000000000000000000
+  %cmp = fcmp ogt ppc_fp128 %ext, f0x00000000000000000000000000000000
   ret i1 %cmp
 }
 
@@ -732,7 +732,7 @@ define i1 @is_signbit_set_simplify_nan(double %x) {
 ; CHECK-LABEL: @is_signbit_set_simplify_nan(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %s = call double @llvm.copysign.f64(double 0xffffffffffffffff, double %x)
+  %s = call double @llvm.copysign.f64(double f0xFFFFFFFFFFFFFFFF, double %x)
   %r = fcmp ogt double %s, 0.0
   ret i1 %r
 }
@@ -1917,8 +1917,8 @@ define i1 @same_const_sub_sitofp_x86_fp80_eq(i32 %x) {
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
   %f = sitofp i32 %x to x86_fp80
-  %s = fsub x86_fp80 0xK3FFF8000000000000000, %f
-  %cmp = fcmp oeq x86_fp80 %s, 0xK3FFF8000000000000000
+  %s = fsub x86_fp80 f0x3FFF8000000000000000, %f
+  %cmp = fcmp oeq x86_fp80 %s, f0x3FFF8000000000000000
   ret i1 %cmp
 }
 
@@ -1931,8 +1931,8 @@ define i1 @same_const_sub_no_fold_x86_fp80_large_c(i32 %x) {
 ;
   %f = sitofp i32 %x to x86_fp80
   ; 2^64, so ilogb(C) == 64, which should fail `ilogb(C) < MantissaWidth`
-  %s = fsub x86_fp80 0xK403F8000000000000000, %f
-  %cmp = fcmp oeq x86_fp80 %s, 0xK403F8000000000000000
+  %s = fsub x86_fp80 f0x403F8000000000000000, %f
+  %cmp = fcmp oeq x86_fp80 %s, f0x403F8000000000000000
   ret i1 %cmp
 }
 
@@ -1944,8 +1944,8 @@ define i1 @same_const_sub_no_fold_ppcfp128(i32 %x) {
 ; CHECK-NEXT:    ret i1 [[CMP]]
 ;
   %f = sitofp i32 %x to ppc_fp128
-  %s = fsub ppc_fp128 0xM3FF00000000000000000000000000000, %f
-  %cmp = fcmp oeq ppc_fp128 %s, 0xM3FF00000000000000000000000000000
+  %s = fsub ppc_fp128 f0x00000000000000003FF0000000000000, %f
+  %cmp = fcmp oeq ppc_fp128 %s, f0x00000000000000003FF0000000000000
   ret i1 %cmp
 }
 
@@ -2814,7 +2814,7 @@ define <2 x i1> @fabs_uitofp_sub_vec_half_no_fold(<2 x i32> %x, <2 x i32> %y) {
   %fy = uitofp <2 x i32> %y to <2 x half>
   %sub = fsub <2 x half> %fx, %fy
   %abs = call <2 x half> @llvm.fabs.v2f16(<2 x half> %sub)
-  %cmp = fcmp olt <2 x half> %abs, splat (half 0xH3C00)
+  %cmp = fcmp olt <2 x half> %abs, splat (half f0x3C00)
   ret <2 x i1> %cmp
 }
 
@@ -2832,6 +2832,6 @@ define <2 x i1> @fabs_uitofp_sub_vec_bf16_no_fold(<2 x i16> %x, <2 x i16> %y) {
   %fy = uitofp <2 x i16> %y to <2 x bfloat>
   %sub = fsub <2 x bfloat> %fx, %fy
   %abs = call <2 x bfloat> @llvm.fabs.v2bf16(<2 x bfloat> %sub)
-  %cmp = fcmp olt <2 x bfloat> %abs, splat (bfloat 0xR3F80)
+  %cmp = fcmp olt <2 x bfloat> %abs, splat (bfloat f0x3F80)
   ret <2 x i1> %cmp
 }

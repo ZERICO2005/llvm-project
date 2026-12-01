@@ -140,7 +140,7 @@ define <2 x i1> @uno_vec_with_nan(<2 x double> %x) {
 ; CHECK-NEXT:    [[F:%.*]] = fcmp uno <2 x double> [[X:%.*]], <double 3.000000e+00, double +snan(0xFFFFFFFF)>
 ; CHECK-NEXT:    ret <2 x i1> [[F]]
 ;
-  %f = fcmp uno <2 x double> %x, <double 3.0, double 0x7FF00000FFFFFFFF>
+  %f = fcmp uno <2 x double> %x, <double 3.0, double f0x7FF00000FFFFFFFF>
   ret <2 x i1> %f
 }
 

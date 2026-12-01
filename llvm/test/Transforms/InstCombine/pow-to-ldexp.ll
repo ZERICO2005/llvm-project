@@ -290,7 +290,7 @@ define fp128 @pow_sitofp_fp128_const_base_2(i32 %x) {
 ; CHECK-NEXT:    ret fp128 [[EXP2]]
 ;
   %itofp = sitofp i32 %x to fp128
-  %pow = tail call fp128 @llvm.pow.fp128(fp128 0xL00000000000000004000000000000000, fp128 %itofp)
+  %pow = tail call fp128 @llvm.pow.fp128(fp128 f0x40000000000000000000000000000000, fp128 %itofp)
   ret fp128 %pow
 }
 
@@ -385,6 +385,6 @@ define fp128 @readnone_libcall_powl_sitofp_fp128_const_base_2(i32 %x) {
 ; CHECK-NEXT:    ret fp128 [[EXP2]]
 ;
   %itofp = sitofp i32 %x to fp128
-  %pow = tail call fp128 @powl(fp128 0xL00000000000000004000000000000000, fp128 %itofp) memory(none)
+  %pow = tail call fp128 @powl(fp128 f0x40000000000000000000000000000000, fp128 %itofp) memory(none)
   ret fp128 %pow
 }

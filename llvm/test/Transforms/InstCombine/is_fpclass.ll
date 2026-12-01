@@ -626,7 +626,7 @@ define i1 @test_constant_class_snan_test_snan_f64() {
 ; CHECK-LABEL: @test_constant_class_snan_test_snan_f64(
 ; CHECK-NEXT:    ret i1 true
 ;
-  %val = call i1 @llvm.is.fpclass.f64(double 0x7FF0000000000001, i32 1)
+  %val = call i1 @llvm.is.fpclass.f64(double f0x7FF0000000000001, i32 1)
   ret i1 %val
 }
 
@@ -674,7 +674,7 @@ define i1 @test_constant_class_snan_test_ninf_f64() {
 ; CHECK-LABEL: @test_constant_class_snan_test_ninf_f64(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %val = call i1 @llvm.is.fpclass.f64(double 0x7FF0000000000001, i32 4)
+  %val = call i1 @llvm.is.fpclass.f64(double f0x7FF0000000000001, i32 4)
   ret i1 %val
 }
 
@@ -698,7 +698,7 @@ define i1 @test_constant_class_nsubnormal_test_nsubnormal_f64() {
 ; CHECK-LABEL: @test_constant_class_nsubnormal_test_nsubnormal_f64(
 ; CHECK-NEXT:    ret i1 true
 ;
-  %val = call i1 @llvm.is.fpclass.f64(double 0x800fffffffffffff, i32 16)
+  %val = call i1 @llvm.is.fpclass.f64(double f0x800FFFFFFFFFFFFF, i32 16)
   ret i1 %val
 }
 
@@ -706,7 +706,7 @@ define i1 @test_constant_class_psubnormal_test_nsubnormal_f64() {
 ; CHECK-LABEL: @test_constant_class_psubnormal_test_nsubnormal_f64(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %val = call i1 @llvm.is.fpclass.f64(double 0x000fffffffffffff, i32 16)
+  %val = call i1 @llvm.is.fpclass.f64(double f0x000FFFFFFFFFFFFF, i32 16)
   ret i1 %val
 }
 
@@ -746,7 +746,7 @@ define i1 @test_constant_class_psubnormal_test_psubnormal_f64() {
 ; CHECK-LABEL: @test_constant_class_psubnormal_test_psubnormal_f64(
 ; CHECK-NEXT:    ret i1 true
 ;
-  %val = call i1 @llvm.is.fpclass.f64(double 0x000fffffffffffff, i32 128)
+  %val = call i1 @llvm.is.fpclass.f64(double f0x000FFFFFFFFFFFFF, i32 128)
   ret i1 %val
 }
 
@@ -754,7 +754,7 @@ define i1 @test_constant_class_nsubnormal_test_psubnormal_f64() {
 ; CHECK-LABEL: @test_constant_class_nsubnormal_test_psubnormal_f64(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %val = call i1 @llvm.is.fpclass.f64(double 0x800fffffffffffff, i32 128)
+  %val = call i1 @llvm.is.fpclass.f64(double f0x800FFFFFFFFFFFFF, i32 128)
   ret i1 %val
 }
 
@@ -802,7 +802,7 @@ define i1 @test_constant_class_snan_test_pinf_f64() {
 ; CHECK-LABEL: @test_constant_class_snan_test_pinf_f64(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %val = call i1 @llvm.is.fpclass.f64(double 0x7FF0000000000001, i32 512)
+  %val = call i1 @llvm.is.fpclass.f64(double f0x7FF0000000000001, i32 512)
   ret i1 %val
 }
 

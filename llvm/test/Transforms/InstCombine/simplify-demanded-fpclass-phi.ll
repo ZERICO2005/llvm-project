@@ -18,7 +18,7 @@ entry:
   br i1 %cond1, label %if, label %ret
 
 if:
-  %select = select i1 %cond2, half 0xH7E00, half %unknown
+  %select = select i1 %cond2, half f0x7E00, half %unknown
   br label %ret
 
 ret:
@@ -40,7 +40,7 @@ entry:
   br i1 %cond1, label %if, label %ret
 
 if:
-  %select = select i1 %cond2, half 0xH7E00, half %unknown
+  %select = select i1 %cond2, half f0x7E00, half %unknown
   br label %ret
 
 ret:
@@ -64,7 +64,7 @@ entry:
   br i1 %cond1, label %if, label %ret
 
 if:
-  %select = select i1 %cond2, half 0xH7E00, half %unknown
+  %select = select i1 %cond2, half f0x7E00, half %unknown
   br label %ret
 
 ret:
@@ -87,7 +87,7 @@ entry:
   br i1 %cond1, label %if, label %ret
 
 if:
-  %select = select i1 %cond2, half 0xH7E00, half %unknown
+  %select = select i1 %cond2, half f0x7E00, half %unknown
   br label %ret
 
 ret:
@@ -114,7 +114,7 @@ define nofpclass(nan) half @ret_repeated_switch_pred(i8 %switch.cond, i1 %cond2,
 ; CHECK-NEXT:    ret half [[PHI]]
 ;
 entry:
-  %select = select i1 %cond2, half 0xH7E00, half %unknown
+  %select = select i1 %cond2, half f0x7E00, half %unknown
   switch i8 %switch.cond, label %default
   [ i8 0, label %ret
   i8 1, label %ret
@@ -151,7 +151,7 @@ entry:
   br i1 %cond1, label %if0, label %if1
 
 if0:
-  %select0 = select i1 %cond2, half 0xH7E00, half %unknown
+  %select0 = select i1 %cond2, half f0x7E00, half %unknown
   br i1 %cond2, label %if1, label %ret
 
 if1:
@@ -178,7 +178,7 @@ define nofpclass(nan) half @basic_loop_break_entry_block(i1 %cond1, i1 %cond2, h
 ; CHECK-NEXT:    ret half [[PHI]]
 ;
 entry:
-  %select = select i1 %cond2, half 0xH7E00, half %unknown
+  %select = select i1 %cond2, half f0x7E00, half %unknown
   br label %loop
 
 loop:
@@ -210,7 +210,7 @@ entry:
 loop:
   %phi = phi half [ %select, %loop ], [ 0.0, %entry ]
   %load = load half, ptr %p1
-  %select = select i1 %cond2, half 0xH7E00, half %load
+  %select = select i1 %cond2, half f0x7E00, half %load
   %break.cond = load i1, ptr %p0
   br i1 %break.cond, label %ret, label %loop
 
@@ -237,7 +237,7 @@ entry:
 loop:
   %phi = phi half [ %select, %loop ], [ 0.0, %entry ]
   %load = load half, ptr %p1
-  %select = select i1 %select.cond, half 0xH7C00, half %load
+  %select = select i1 %select.cond, half f0x7C00, half %load
   %break.cond = load i1, ptr %p0
   br i1 %break.cond, label %ret, label %loop
 
@@ -346,7 +346,7 @@ entry:
   br label %loop
 
 loop:
-  %phi = phi half [ %load, %loop ], [ 0xH7E00, %entry ]
+  %phi = phi half [ %load, %loop ], [ f0x7E00, %entry ]
   %load = load half, ptr %p1
   %break.cond = load i1, ptr %p0
   br i1 %break.cond, label %ret, label %loop
@@ -373,7 +373,7 @@ entry:
   br label %loop
 
 loop:
-  %phi = phi half [ %load, %loop ], [ 0xH7E00, %entry ]
+  %phi = phi half [ %load, %loop ], [ f0x7E00, %entry ]
   %load = load half, ptr %p1
   %break.cond = load i1, ptr %p0
   br i1 %break.cond, label %ret, label %loop
@@ -401,7 +401,7 @@ entry:
   br label %loop
 
 loop:
-  %phi = phi half [ %load, %loop ], [ 0xH7E00, %entry ]
+  %phi = phi half [ %load, %loop ], [ f0x7E00, %entry ]
   %load = load half, ptr %p0
   %is.nan = fcmp uno half %load, 0.0
   br i1 %is.nan, label %ret, label %loop
@@ -426,7 +426,7 @@ entry:
   br label %loop
 
 loop:
-  %phi = phi half [ %load, %loop ], [ 0xH7E00, %entry ]
+  %phi = phi half [ %load, %loop ], [ f0x7E00, %entry ]
   %load = load half, ptr %p0
   %abs = call half @llvm.fabs.f16(half %load)
   %is.nan = fcmp uno half %load, 0.0
@@ -448,17 +448,17 @@ define nofpclass(nan) half @ret_loop_under_if_phi(half %unknown, i1 %cond, i1 %c
 ; CHECK-NEXT:    ret half [[UNKNOWN]]
 ;
 entry:
-  %entry.select = select i1 %cond2, half 0xH7E00, half %unknown
+  %entry.select = select i1 %cond2, half f0x7E00, half %unknown
   br i1 %cond, label %loop, label %ret
 
 loop:
-  %loop.phi = phi half [ %loop.select, %loop ], [ 0xH7E00, %entry ]
-  %loop.select = select i1 %cond2, half 0xH7E00, half %unknown
+  %loop.phi = phi half [ %loop.select, %loop ], [ f0x7E00, %entry ]
+  %loop.select = select i1 %cond2, half f0x7E00, half %unknown
   %loop.cond = load i1, ptr %p1
   br i1 %loop.cond, label %ret, label %loop
 
 ret:
-  %outer.phi = phi half [ 0xH7E00, %entry ], [ %loop.phi, %loop ]
+  %outer.phi = phi half [ f0x7E00, %entry ], [ %loop.phi, %loop ]
   ret half %outer.phi
 }
 
@@ -542,7 +542,7 @@ define nofpclass(nan inf) half @edge_case_if_chain(half %x, i1 %cond, ptr %p0, p
 ; CHECK-NEXT:    ret half [[PHI]]
 ;
 entry:
-  %is.inf = fcmp oeq half %x, 0xH7C00
+  %is.inf = fcmp oeq half %x, f0x7C00
   br i1 %is.inf, label %is_inf, label %else
 
 is_inf:
@@ -625,7 +625,7 @@ assume_a:
   br label %a
 
 a:
-  %select_a = select i1 %cond2, half %x, half 0xH7E00
+  %select_a = select i1 %cond2, half %x, half f0x7E00
   br label %ret
 
 assume_b:
@@ -634,7 +634,7 @@ assume_b:
   br label %b
 
 b:
-  %select_b = select i1 %cond2, half %y, half 0xH7E00
+  %select_b = select i1 %cond2, half %y, half f0x7E00
   br label %ret
 
 ret:
@@ -662,7 +662,7 @@ entry:
 
 loop:
   %value = phi float [ 0.0, %entry ], [ %mul, %back ]
-  %select = select i1 %condition, float 0x7FF8000000000000, float %value
+  %select = select i1 %condition, float f0x7FC00000, float %value
   %mul = fmul nnan nsz float %select, %factor
   br label %back
 

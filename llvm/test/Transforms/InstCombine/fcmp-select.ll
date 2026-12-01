@@ -158,7 +158,7 @@ define i1 @test_fcmp_select_const_const(double %x) {
 ; CHECK-NEXT:    ret i1 [[CMP1]]
 ;
   %cmp1 = fcmp ord double %x, 0.000000e+00
-  %sel = select i1 %cmp1, double 0xFFFFFFFFFFFFFFFF, double 0.000000e+00
+  %sel = select i1 %cmp1, double f0xFFFFFFFFFFFFFFFF, double 0.000000e+00
   %cmp2 = fcmp oeq double %sel, 0.000000e+00
   ret i1 %cmp2
 }
@@ -170,9 +170,9 @@ define i1 @test_fcmp_select_var_const(double %x, double %y) {
 ; CHECK-NEXT:    [[CMP2:%.*]] = select i1 [[CMP1]], i1 true, i1 [[TMP1]]
 ; CHECK-NEXT:    ret i1 [[CMP2]]
 ;
-  %cmp1 = fcmp ogt double %x, 0x3E80000000000000
+  %cmp1 = fcmp ogt double %x, f0x3E80000000000000
   %sel = select i1 %cmp1, double %y, double 0.000000e+00
-  %cmp2 = fcmp olt double %sel, 0x3E80000000000000
+  %cmp2 = fcmp olt double %sel, f0x3E80000000000000
   ret i1 %cmp2
 }
 
@@ -183,9 +183,9 @@ define i1 @test_fcmp_select_var_const_fmf(double %x, double %y) {
 ; CHECK-NEXT:    [[CMP2:%.*]] = select i1 [[CMP1]], i1 true, i1 [[TMP1]]
 ; CHECK-NEXT:    ret i1 [[CMP2]]
 ;
-  %cmp1 = fcmp ogt double %x, 0x3E80000000000000
+  %cmp1 = fcmp ogt double %x, f0x3E80000000000000
   %sel = select i1 %cmp1, double %y, double 0.000000e+00
-  %cmp2 = fcmp nnan olt double %sel, 0x3E80000000000000
+  %cmp2 = fcmp nnan olt double %sel, f0x3E80000000000000
   ret i1 %cmp2
 }
 
@@ -195,7 +195,7 @@ define <2 x i1> @test_fcmp_select_const_const_vec(<2 x double> %x) {
 ; CHECK-NEXT:    ret <2 x i1> [[CMP1]]
 ;
   %cmp1 = fcmp ord <2 x double> %x, zeroinitializer
-  %sel = select <2 x i1> %cmp1, <2 x double> <double 0xFFFFFFFFFFFFFFFF, double 0xFFFFFFFFFFFFFFFF>, <2 x double> zeroinitializer
+  %sel = select <2 x i1> %cmp1, <2 x double> <double f0xFFFFFFFFFFFFFFFF, double f0xFFFFFFFFFFFFFFFF>, <2 x double> zeroinitializer
   %cmp2 = fcmp oeq <2 x double> %sel, zeroinitializer
   ret <2 x i1> %cmp2
 }
@@ -241,7 +241,7 @@ define i1 @test_fcmp_select_const_const_multiuse(double %x) {
 ; CHECK-NEXT:    ret i1 [[CMP2]]
 ;
   %cmp1 = fcmp ord double %x, 0.000000e+00
-  %sel = select i1 %cmp1, double 0xFFFFFFFFFFFFFFFF, double 0.000000e+00
+  %sel = select i1 %cmp1, double f0xFFFFFFFFFFFFFFFF, double 0.000000e+00
   call void @usef64(double %sel)
   %cmp2 = fcmp oeq double %sel, 0.000000e+00
   ret i1 %cmp2
@@ -253,7 +253,7 @@ define i1 @test_fcmp_select_const_const_unordered(double %x) {
 ; CHECK-NEXT:    ret i1 [[CMP1]]
 ;
   %cmp1 = fcmp uno double %x, 0.000000e+00
-  %sel = select i1 %cmp1, double 0xFFFFFFFFFFFFFFFF, double 0.000000e+00
+  %sel = select i1 %cmp1, double f0xFFFFFFFFFFFFFFFF, double 0.000000e+00
   %cmp2 = fcmp oeq double %sel, 0.000000e+00
   ret i1 %cmp2
 }
@@ -265,9 +265,9 @@ define i1 @test_fcmp_select_var_const_unordered(double %x, double %y) {
 ; CHECK-NEXT:    [[CMP2:%.*]] = select i1 [[CMP1]], i1 [[TMP1]], i1 false
 ; CHECK-NEXT:    ret i1 [[CMP2]]
 ;
-  %cmp1 = fcmp ult double %x, 0x3E80000000000000
+  %cmp1 = fcmp ult double %x, f0x3E80000000000000
   %sel = select i1 %cmp1, double %y, double 0.000000e+00
-  %cmp2 = fcmp ugt double %sel, 0x3E80000000000000
+  %cmp2 = fcmp ugt double %sel, f0x3E80000000000000
   ret i1 %cmp2
 }
 

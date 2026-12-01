@@ -37,7 +37,7 @@ define i1 @test2(double %x) {
 ; CHECK-NEXT:    ret i1 false
 ;
 entry:
-  %cmp = fcmp olt double %x, 0x3EB0C6F7A0000000
+  %cmp = fcmp olt double %x, f0x3EB0C6F7A0000000
   br i1 %cmp, label %if.then, label %if.end
 if.then:
   ret i1 false
@@ -59,7 +59,7 @@ define i1 @test2_or(double %x, i1 %cond) {
 ; CHECK-NEXT:    ret i1 false
 ;
 entry:
-  %cmp = fcmp olt double %x, 0x3EB0C6F7A0000000
+  %cmp = fcmp olt double %x, f0x3EB0C6F7A0000000
   %or = or i1 %cmp, %cond
   br i1 %or, label %if.then, label %if.end
 
@@ -107,7 +107,7 @@ define float @test4(float %x) {
 ; CHECK-NEXT:    ret float [[DIV]]
 ;
 entry:
-  %cmp = fcmp olt float %x, 0x3EB0C6F7A0000000
+  %cmp = fcmp olt float %x, f0x358637BD
   br i1 %cmp, label %if.then, label %if.end
 
 if.then:

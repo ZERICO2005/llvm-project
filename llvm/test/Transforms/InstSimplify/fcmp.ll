@@ -30,7 +30,7 @@ define i1 @pr130408(x86_fp80 %x) {
   %masked = and i80 %bits, -604444463063240877801473
   %or = or i80 %masked, 302194561415509874573312
   %fp = bitcast i80 %or to x86_fp80
-  %res = fcmp uno x86_fp80 %fp, 0xK00000000000000000000
+  %res = fcmp uno x86_fp80 %fp, f0x00000000000000000000
   ret i1 %res
 }
 
@@ -38,7 +38,7 @@ define i1 @direct_bitcast() {
 ; CHECK-LABEL: @direct_bitcast(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %cmp = fcmp ogt bfloat bitcast (half 0xH7C00 to bfloat), 0xR7F80 ; rhs is +inf
+  %cmp = fcmp ogt bfloat bitcast (half f0x7C00 to bfloat), f0x7F80 ; rhs is +inf
   ret i1 %cmp
 }
 
@@ -46,8 +46,8 @@ define i1 @bitcast_first() {
 ; CHECK-LABEL: @bitcast_first(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %lhs = bitcast half 0xH7C00 to bfloat
-  %cmp = fcmp ogt bfloat %lhs, 0xR7F80
+  %lhs = bitcast half f0x7C00 to bfloat
+  %cmp = fcmp ogt bfloat %lhs, f0x7F80
   ret i1 %cmp
 }
 
@@ -55,7 +55,7 @@ define i1 @direct_bitcast_uge() {
 ; CHECK-LABEL: @direct_bitcast_uge(
 ; CHECK-NEXT:    ret i1 true
 ;
-  %cmp = fcmp uge bfloat bitcast (half 0xH7C00 to bfloat), 0xRff80
+  %cmp = fcmp uge bfloat bitcast (half f0x7C00 to bfloat), f0xFF80
   ret i1 %cmp
 }
 
@@ -64,6 +64,6 @@ define i1 @bitcast_cannot_be_folded() {
 ; CHECK-LABEL: @bitcast_cannot_be_folded(
 ; CHECK-NEXT:    ret i1 false
 ;
-  %cmp = fcmp ogt bfloat bitcast (i16 ptrtoint (ptr @g to i16) to bfloat), 0xR7F80 ; rhs is +inf
+  %cmp = fcmp ogt bfloat bitcast (i16 ptrtoint (ptr @g to i16) to bfloat), f0x7F80 ; rhs is +inf
   ret i1 %cmp
 }

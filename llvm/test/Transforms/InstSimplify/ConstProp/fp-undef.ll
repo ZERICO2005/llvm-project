@@ -138,7 +138,7 @@ define double @fadd_undef_op0_constant_0(double %x) {
 ; CHECK-LABEL: @fadd_undef_op0_constant_0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fadd double undef, 0x0000000000000000
+  %r = fadd double undef, f0x0000000000000000
   ret double %r
 }
 
@@ -146,7 +146,7 @@ define double @fadd_undef_op1_constant_0(double %x) {
 ; CHECK-LABEL: @fadd_undef_op1_constant_0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fadd double 0x0000000000000000, undef
+  %r = fadd double f0x0000000000000000, undef
   ret double %r
 }
 
@@ -154,7 +154,7 @@ define double @fsub_undef_op0_constant_0(double %x) {
 ; CHECK-LABEL: @fsub_undef_op0_constant_0(
 ; CHECK-NEXT:    ret double undef
 ;
-  %r = fsub double undef, 0x0000000000000000
+  %r = fsub double undef, f0x0000000000000000
   ret double %r
 }
 
@@ -162,7 +162,7 @@ define double @fsub_undef_op1_constant_0(double %x) {
 ; CHECK-LABEL: @fsub_undef_op1_constant_0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fsub double 0x0000000000000000, undef
+  %r = fsub double f0x0000000000000000, undef
   ret double %r
 }
 
@@ -170,7 +170,7 @@ define double @fmul_undef_op0_constant_0(double %x) {
 ; CHECK-LABEL: @fmul_undef_op0_constant_0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fmul double undef, 0x0000000000000000
+  %r = fmul double undef, f0x0000000000000000
   ret double %r
 }
 
@@ -178,7 +178,7 @@ define double @fmul_undef_op1_constant_0(double %x) {
 ; CHECK-LABEL: @fmul_undef_op1_constant_0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fmul double 0x0000000000000000, undef
+  %r = fmul double f0x0000000000000000, undef
   ret double %r
 }
 
@@ -186,7 +186,7 @@ define double @fdiv_undef_op0_constant_0(double %x) {
 ; CHECK-LABEL: @fdiv_undef_op0_constant_0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fdiv double undef, 0x0000000000000000
+  %r = fdiv double undef, f0x0000000000000000
   ret double %r
 }
 
@@ -194,7 +194,7 @@ define double @fdiv_undef_op1_constant_0(double %x) {
 ; CHECK-LABEL: @fdiv_undef_op1_constant_0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fdiv double 0x0000000000000000, undef
+  %r = fdiv double f0x0000000000000000, undef
   ret double %r
 }
 
@@ -202,7 +202,7 @@ define double @frem_undef_op0_constant_0(double %x) {
 ; CHECK-LABEL: @frem_undef_op0_constant_0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = frem double undef, 0x0000000000000000
+  %r = frem double undef, f0x0000000000000000
   ret double %r
 }
 
@@ -210,7 +210,7 @@ define double @frem_undef_op1_constant_0(double %x) {
 ; CHECK-LABEL: @frem_undef_op1_constant_0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = frem double 0x0000000000000000, undef
+  %r = frem double f0x0000000000000000, undef
   ret double %r
 }
 
@@ -220,7 +220,7 @@ define double @fadd_undef_op0_constant_neg0(double %x) {
 ; CHECK-LABEL: @fadd_undef_op0_constant_neg0(
 ; CHECK-NEXT:    ret double undef
 ;
-  %r = fadd double undef, 0x8000000000000000
+  %r = fadd double undef, f0x8000000000000000
   ret double %r
 }
 
@@ -228,7 +228,7 @@ define double @fadd_undef_op1_constant_neg0(double %x) {
 ; CHECK-LABEL: @fadd_undef_op1_constant_neg0(
 ; CHECK-NEXT:    ret double undef
 ;
-  %r = fadd double 0x8000000000000000, undef
+  %r = fadd double f0x8000000000000000, undef
   ret double %r
 }
 
@@ -236,7 +236,7 @@ define double @fsub_undef_op0_constant_neg0(double %x) {
 ; CHECK-LABEL: @fsub_undef_op0_constant_neg0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fsub double undef, 0x8000000000000000
+  %r = fsub double undef, f0x8000000000000000
   ret double %r
 }
 
@@ -244,7 +244,7 @@ define double @fsub_undef_op1_constant_neg0(double %x) {
 ; CHECK-LABEL: @fsub_undef_op1_constant_neg0(
 ; CHECK-NEXT:    ret double undef
 ;
-  %r = fsub double 0x8000000000000000, undef
+  %r = fsub double f0x8000000000000000, undef
   ret double %r
 }
 
@@ -252,7 +252,7 @@ define double @fmul_undef_op0_constant_neg0(double %x) {
 ; CHECK-LABEL: @fmul_undef_op0_constant_neg0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fmul double undef, 0x8000000000000000
+  %r = fmul double undef, f0x8000000000000000
   ret double %r
 }
 
@@ -260,7 +260,7 @@ define double @fmul_undef_op1_constant_neg0(double %x) {
 ; CHECK-LABEL: @fmul_undef_op1_constant_neg0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fmul double 0x8000000000000000, undef
+  %r = fmul double f0x8000000000000000, undef
   ret double %r
 }
 
@@ -268,7 +268,7 @@ define double @fdiv_undef_op0_constant_neg0(double %x) {
 ; CHECK-LABEL: @fdiv_undef_op0_constant_neg0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fdiv double undef, 0x8000000000000000
+  %r = fdiv double undef, f0x8000000000000000
   ret double %r
 }
 
@@ -276,7 +276,7 @@ define double @fdiv_undef_op1_constant_neg0(double %x) {
 ; CHECK-LABEL: @fdiv_undef_op1_constant_neg0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fdiv double 0x8000000000000000, undef
+  %r = fdiv double f0x8000000000000000, undef
   ret double %r
 }
 
@@ -284,7 +284,7 @@ define double @frem_undef_op0_constant_neg0(double %x) {
 ; CHECK-LABEL: @frem_undef_op0_constant_neg0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = frem double undef, 0x8000000000000000
+  %r = frem double undef, f0x8000000000000000
   ret double %r
 }
 
@@ -292,7 +292,7 @@ define double @frem_undef_op1_constant_neg0(double %x) {
 ; CHECK-LABEL: @frem_undef_op1_constant_neg0(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = frem double 0x8000000000000000, undef
+  %r = frem double f0x8000000000000000, undef
   ret double %r
 }
 
@@ -310,7 +310,7 @@ define double @fadd_undef_op1_fast_constant_nan(double %x) {
 ; CHECK-LABEL: @fadd_undef_op1_fast_constant_nan(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fadd fast double 0xFFF0000000000001, undef
+  %r = fadd fast double f0xFFF0000000000001, undef
   ret double %r
 }
 
@@ -318,7 +318,7 @@ define double @fsub_undef_op0_constant_nan(double %x) {
 ; CHECK-LABEL: @fsub_undef_op0_constant_nan(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fsub double undef, 0xFFF8000000000010
+  %r = fsub double undef, f0xFFF8000000000010
   ret double %r
 }
 
@@ -326,7 +326,7 @@ define double @fsub_undef_op1_nnan_constant_nan(double %x) {
 ; CHECK-LABEL: @fsub_undef_op1_nnan_constant_nan(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fsub nnan double 0x7FF0000000000011, undef
+  %r = fsub nnan double f0x7FF0000000000011, undef
   ret double %r
 }
 
@@ -334,7 +334,7 @@ define double @fmul_undef_op0_constant_nan(double %x) {
 ; CHECK-LABEL: @fmul_undef_op0_constant_nan(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fmul double undef, 0x7FF8000000000100
+  %r = fmul double undef, f0x7FF8000000000100
   ret double %r
 }
 
@@ -342,7 +342,7 @@ define double @fmul_undef_op1_fast_constant_nan(double %x) {
 ; CHECK-LABEL: @fmul_undef_op1_fast_constant_nan(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fmul fast double 0xFFF0000000000101, undef
+  %r = fmul fast double f0xFFF0000000000101, undef
   ret double %r
 }
 
@@ -350,7 +350,7 @@ define double @fdiv_undef_op0_constant_nan(double %x) {
 ; CHECK-LABEL: @fdiv_undef_op0_constant_nan(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fdiv double undef, 0xFFF8000000000110
+  %r = fdiv double undef, f0xFFF8000000000110
   ret double %r
 }
 
@@ -358,7 +358,7 @@ define double @fdiv_undef_op1_nnan_constant_nan(double %x) {
 ; CHECK-LABEL: @fdiv_undef_op1_nnan_constant_nan(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = fdiv nnan double 0x7FF0000000000111, undef
+  %r = fdiv nnan double f0x7FF0000000000111, undef
   ret double %r
 }
 
@@ -366,7 +366,7 @@ define double @frem_undef_op0_constant_nan(double %x) {
 ; CHECK-LABEL: @frem_undef_op0_constant_nan(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = frem double undef, 0x7FF8000000001000
+  %r = frem double undef, f0x7FF8000000001000
   ret double %r
 }
 
@@ -374,7 +374,7 @@ define double @frem_undef_op1_fast_constant_nan(double %x) {
 ; CHECK-LABEL: @frem_undef_op1_fast_constant_nan(
 ; CHECK-NEXT:    ret double +qnan
 ;
-  %r = frem fast double 0xFFF0000000001001, undef
+  %r = frem fast double f0xFFF0000000001001, undef
   ret double %r
 }
 
