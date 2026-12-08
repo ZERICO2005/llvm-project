@@ -384,6 +384,177 @@ static bool isAbsoluteValueULEOne(const Value *V) {
          match(V, m_Intrinsic<Intrinsic::amdgcn_fract>(m_Value()));
 }
 
+static void computeKnownFPClassForFMul(const Operator *Op,
+                                       const APInt &DemandedElts,
+                                       FPClassTest InterestedClasses,
+                                       KnownFPClass &Known,
+                                       const SimplifyQuery &Q, unsigned Depth) {
+  const Function *F = cast<Instruction>(Op)->getFunction();
+  DenormalMode Mode =
+      F ? F->getDenormalMode(Op->getType()->getScalarType()->getFltSemantics())
+        : DenormalMode::getDynamic();
+
+  Value *LHS = Op->getOperand(0);
+  Value *RHS = Op->getOperand(1);
+  // X * X is always non-negative or a NaN.
+  // FIXME: Should check isGuaranteedNotToBeUndef
+  if (LHS == RHS) {
+    KnownFPClass KnownSrc;
+    computeKnownFPClass(LHS, DemandedElts, fcAllFlags, KnownSrc, Q, Depth + 1);
+    Known = KnownFPClass::square(KnownSrc, Mode);
+    return;
+  }
+
+  KnownFPClass KnownLHS, KnownRHS;
+
+  const APFloat *CRHS;
+  if (match(RHS, m_APFloat(CRHS))) {
+    computeKnownFPClass(LHS, DemandedElts, fcAllFlags, KnownLHS, Q, Depth + 1);
+    Known = KnownFPClass::fmul(KnownLHS, *CRHS, Mode);
+  } else {
+    computeKnownFPClass(RHS, DemandedElts, fcAllFlags, KnownRHS, Q, Depth + 1);
+    // TODO: Improve accuracy in unfused FMA pattern. We can prove an
+    // additional not-nan if the addend is known-not negative infinity if the
+    // multiply is known-not infinity.
+
+    computeKnownFPClass(LHS, DemandedElts, fcAllFlags, KnownLHS, Q, Depth + 1);
+    Known = KnownFPClass::fmul(KnownLHS, KnownRHS, Mode);
+  }
+
+  /// Propgate no-infs if the other source is known smaller than one, such
+  /// that this cannot introduce overflow.
+  if (KnownLHS.isKnownNever(fcInf) && isAbsoluteValueULEOne(RHS))
+    Known.knownNot(fcInf);
+  else if (KnownRHS.isKnownNever(fcInf) && isAbsoluteValueULEOne(LHS))
+    Known.knownNot(fcInf);
+}
+
+static void computeKnownFPClassForFDiv(const Operator *Op,
+                                       const APInt &DemandedElts,
+                                       FPClassTest InterestedClasses,
+                                       KnownFPClass &Known,
+                                       const SimplifyQuery &Q, unsigned Depth) {
+  const bool WantNan = (InterestedClasses & fcNan) != fcNone;
+
+  const Function *F = cast<Instruction>(Op)->getFunction();
+  const fltSemantics &FltSem =
+      Op->getType()->getScalarType()->getFltSemantics();
+  DenormalMode Mode =
+      F ? F->getDenormalMode(FltSem) : DenormalMode::getDynamic();
+
+  if (Op->getOperand(0) == Op->getOperand(1) &&
+      isGuaranteedNotToBeUndef(Op->getOperand(0), Q.AC, Q.CtxI, Q.DT)) {
+    // X / X is always exactly 1.0 or a NaN.
+    Known.setKnownFPClasses(fcNan | fcPosNormal);
+
+    if (!WantNan)
+      return;
+
+    KnownFPClass KnownSrc;
+    computeKnownFPClass(Op->getOperand(0), DemandedElts,
+                        fcNan | fcInf | fcZero | fcSubnormal, KnownSrc, Q,
+                        Depth + 1);
+
+    Known = KnownFPClass::fdiv_self(KnownSrc, Mode);
+    return;
+  }
+
+  const bool WantNegative = (InterestedClasses & fcNegative) != fcNone;
+  const bool WantPositive = (InterestedClasses & fcPositive) != fcNone;
+  if (!WantNan && !WantNegative && !WantPositive)
+    return;
+
+  KnownFPClass KnownLHS, KnownRHS;
+  computeKnownFPClass(Op->getOperand(1), DemandedElts, fcAllFlags, KnownRHS, Q,
+                      Depth + 1);
+
+  bool KnowSomethingUseful =
+      KnownRHS.isKnownNever(fcSNan) ||
+      KnownRHS.isKnownNever(fcNegNormal | fcNegSubnormal) ||
+      KnownRHS.isKnownNever(fcPosNormal | fcPosSubnormal);
+
+  if (KnowSomethingUseful)
+    computeKnownFPClass(Op->getOperand(0), DemandedElts, fcAllFlags, KnownLHS,
+                        Q, Depth + 1);
+
+  Known = KnownFPClass::fdiv(KnownLHS, KnownRHS, Mode);
+}
+
+static void computeKnownFPClassForFMA(const Operator *Op,
+                                      const APInt &DemandedElts,
+                                      FPClassTest InterestedClasses,
+                                      KnownFPClass &Known,
+                                      const SimplifyQuery &Q, unsigned Depth,
+                                      FPClassTest KnownNotFromFlags) {
+  if ((InterestedClasses & (fcNegative | fcNan)) == fcNone)
+    return;
+
+  const auto *II = cast<IntrinsicInst>(Op);
+  const bool IsFMA = II->getIntrinsicID() == Intrinsic::fma;
+
+  // A NaN operand always gives a NaN result, so a result known not to be
+  // NaN means the operands are not NaN. This does not work for inf:
+  // fma produces NaN when multiplying zero by infinity, or when adding two
+  // exact infinities of the opposite sign. So a result known not to be inf
+  // (e.g. from nofpclass or a dominating condition) says nothing about the
+  // operands. Only the ninf flag also applies to the operands.
+  FPClassTest KnownNotSrc = fcNone;
+  if ((KnownNotFromFlags & fcNan) == fcNan)
+    KnownNotSrc |= fcNan;
+  if (II->hasNoInfs())
+    KnownNotSrc |= fcInf;
+
+  // FIXME: This should check isGuaranteedNotToBeUndef
+  if (II->getArgOperand(0) == II->getArgOperand(1)) {
+    FPClassTest InterestedSquared = InterestedClasses;
+    FPClassTest InterestedAddend = InterestedClasses;
+    // Only fma(+inf, +inf, -inf) and fma(-inf, -inf, -inf) produce NaN when
+    // squaring.
+    if (InterestedClasses & fcQNan) {
+      InterestedSquared |= fcSNan | fcInf;
+      InterestedAddend |= fcSNan | fcNegInf;
+    }
+
+    KnownFPClass KnownSrc, KnownAddend;
+    computeKnownFPClass(II->getArgOperand(2), DemandedElts, InterestedAddend,
+                        KnownAddend, Q, Depth + 1);
+    computeKnownFPClass(II->getArgOperand(0), DemandedElts, InterestedSquared,
+                        KnownSrc, Q, Depth + 1);
+
+    const Function *F = II->getFunction();
+    const fltSemantics &FltSem =
+        II->getType()->getScalarType()->getFltSemantics();
+    DenormalMode Mode =
+        F ? F->getDenormalMode(FltSem) : DenormalMode::getDynamic();
+
+    KnownSrc.knownNot(KnownNotSrc);
+    KnownAddend.knownNot(KnownNotSrc);
+
+    Known = IsFMA ? KnownFPClass::fma_square(KnownSrc, KnownAddend, Mode)
+                  : KnownFPClass::fmuladd_square(KnownSrc, KnownAddend, Mode);
+    return;
+  }
+
+  KnownFPClass KnownSrc[3];
+  for (int I = 0; I != 3; ++I) {
+    computeKnownFPClass(II->getArgOperand(I), DemandedElts, InterestedClasses,
+                        KnownSrc[I], Q, Depth + 1);
+    if (KnownSrc[I].isUnknown())
+      return;
+
+    KnownSrc[I].knownNot(KnownNotSrc);
+  }
+
+  const Function *F = II->getFunction();
+  const fltSemantics &FltSem =
+      II->getType()->getScalarType()->getFltSemantics();
+  DenormalMode Mode =
+      F ? F->getDenormalMode(FltSem) : DenormalMode::getDynamic();
+  Known = IsFMA ? KnownFPClass::fma(KnownSrc[0], KnownSrc[1], KnownSrc[2], Mode)
+                : KnownFPClass::fmuladd(KnownSrc[0], KnownSrc[1], KnownSrc[2],
+                                        Mode);
+}
+
 void computeKnownFPClass(const Value *V, const APInt &DemandedElts,
                          FPClassTest InterestedClasses, KnownFPClass &Known,
                          const SimplifyQuery &Q, unsigned Depth) {
@@ -564,74 +735,8 @@ void computeKnownFPClass(const Value *V, const APInt &DemandedElts,
     }
     case Intrinsic::fma:
     case Intrinsic::fmuladd: {
-      if ((InterestedClasses & (fcNegative | fcNan)) == fcNone)
-        break;
-
-      const bool IsFMA = IID == Intrinsic::fma;
-
-      // A NaN operand always gives a NaN result, so a result known not to be
-      // NaN means the operands are not NaN. This does not work for inf:
-      // fma produces NaN when multiplying zero by infinity, or when adding two
-      // exact infinities of the opposite sign. So a result known not to be inf
-      // (e.g. from nofpclass or a dominating condition) says nothing about the
-      // operands. Only the ninf flag also applies to the operands.
-      FPClassTest KnownNotSrc = fcNone;
-      if ((KnownNotFromFlags & fcNan) == fcNan)
-        KnownNotSrc |= fcNan;
-      if (II->hasNoInfs())
-        KnownNotSrc |= fcInf;
-
-      // FIXME: This should check isGuaranteedNotToBeUndef
-      if (II->getArgOperand(0) == II->getArgOperand(1)) {
-        FPClassTest InterestedSquared = InterestedClasses;
-        FPClassTest InterestedAddend = InterestedClasses;
-        // Only fma(+inf, +inf, -inf) and fma(-inf, -inf, -inf) produce NaN when
-        // squaring.
-        if (InterestedClasses & fcQNan) {
-          InterestedSquared |= fcSNan | fcInf;
-          InterestedAddend |= fcSNan | fcNegInf;
-        }
-
-        KnownFPClass KnownSrc, KnownAddend;
-        computeKnownFPClass(II->getArgOperand(2), DemandedElts,
-                            InterestedAddend, KnownAddend, Q, Depth + 1);
-        computeKnownFPClass(II->getArgOperand(0), DemandedElts,
-                            InterestedSquared, KnownSrc, Q, Depth + 1);
-
-        const Function *F = II->getFunction();
-        const fltSemantics &FltSem =
-            II->getType()->getScalarType()->getFltSemantics();
-        DenormalMode Mode =
-            F ? F->getDenormalMode(FltSem) : DenormalMode::getDynamic();
-
-        KnownSrc.knownNot(KnownNotSrc);
-        KnownAddend.knownNot(KnownNotSrc);
-
-        Known = IsFMA
-                    ? KnownFPClass::fma_square(KnownSrc, KnownAddend, Mode)
-                    : KnownFPClass::fmuladd_square(KnownSrc, KnownAddend, Mode);
-        break;
-      }
-
-      KnownFPClass KnownSrc[3];
-      for (int I = 0; I != 3; ++I) {
-        computeKnownFPClass(II->getArgOperand(I), DemandedElts,
-                            InterestedClasses, KnownSrc[I], Q, Depth + 1);
-        if (KnownSrc[I].isUnknown())
-          return;
-
-        KnownSrc[I].knownNot(KnownNotSrc);
-      }
-
-      const Function *F = II->getFunction();
-      const fltSemantics &FltSem =
-          II->getType()->getScalarType()->getFltSemantics();
-      DenormalMode Mode =
-          F ? F->getDenormalMode(FltSem) : DenormalMode::getDynamic();
-      Known =
-          IsFMA ? KnownFPClass::fma(KnownSrc[0], KnownSrc[1], KnownSrc[2], Mode)
-                : KnownFPClass::fmuladd(KnownSrc[0], KnownSrc[1], KnownSrc[2],
-                                        Mode);
+      computeKnownFPClassForFMA(Op, DemandedElts, InterestedClasses, Known, Q,
+                                Depth, KnownNotFromFlags);
       break;
     }
     case Intrinsic::experimental_constrained_fadd:
@@ -1192,97 +1297,13 @@ void computeKnownFPClass(const Value *V, const APInt &DemandedElts,
     break;
   }
   case Instruction::FMul: {
-    const Function *F = cast<Instruction>(Op)->getFunction();
-    DenormalMode Mode =
-        F ? F->getDenormalMode(
-                Op->getType()->getScalarType()->getFltSemantics())
-          : DenormalMode::getDynamic();
-
-    Value *LHS = Op->getOperand(0);
-    Value *RHS = Op->getOperand(1);
-    // X * X is always non-negative or a NaN.
-    // FIXME: Should check isGuaranteedNotToBeUndef
-    if (LHS == RHS) {
-      KnownFPClass KnownSrc;
-      computeKnownFPClass(LHS, DemandedElts, fcAllFlags, KnownSrc, Q,
-                          Depth + 1);
-      Known = KnownFPClass::square(KnownSrc, Mode);
-      break;
-    }
-
-    KnownFPClass KnownLHS, KnownRHS;
-
-    const APFloat *CRHS;
-    if (match(RHS, m_APFloat(CRHS))) {
-      computeKnownFPClass(LHS, DemandedElts, fcAllFlags, KnownLHS, Q,
-                          Depth + 1);
-      Known = KnownFPClass::fmul(KnownLHS, *CRHS, Mode);
-    } else {
-      computeKnownFPClass(RHS, DemandedElts, fcAllFlags, KnownRHS, Q,
-                          Depth + 1);
-      // TODO: Improve accuracy in unfused FMA pattern. We can prove an
-      // additional not-nan if the addend is known-not negative infinity if the
-      // multiply is known-not infinity.
-
-      computeKnownFPClass(LHS, DemandedElts, fcAllFlags, KnownLHS, Q,
-                          Depth + 1);
-      Known = KnownFPClass::fmul(KnownLHS, KnownRHS, Mode);
-    }
-
-    /// Propgate no-infs if the other source is known smaller than one, such
-    /// that this cannot introduce overflow.
-    if (KnownLHS.isKnownNever(fcInf) && isAbsoluteValueULEOne(RHS))
-      Known.knownNot(fcInf);
-    else if (KnownRHS.isKnownNever(fcInf) && isAbsoluteValueULEOne(LHS))
-      Known.knownNot(fcInf);
-
+    computeKnownFPClassForFMul(Op, DemandedElts, InterestedClasses, Known, Q,
+                               Depth);
     break;
   }
   case Instruction::FDiv: {
-    const bool WantNan = (InterestedClasses & fcNan) != fcNone;
-
-    const Function *F = cast<Instruction>(Op)->getFunction();
-    const fltSemantics &FltSem =
-        Op->getType()->getScalarType()->getFltSemantics();
-    DenormalMode Mode =
-        F ? F->getDenormalMode(FltSem) : DenormalMode::getDynamic();
-
-    if (Op->getOperand(0) == Op->getOperand(1) &&
-        isGuaranteedNotToBeUndef(Op->getOperand(0), Q.AC, Q.CtxI, Q.DT)) {
-      // X / X is always exactly 1.0 or a NaN.
-      Known.setKnownFPClasses(fcNan | fcPosNormal);
-
-      if (!WantNan)
-        break;
-
-      KnownFPClass KnownSrc;
-      computeKnownFPClass(Op->getOperand(0), DemandedElts,
-                          fcNan | fcInf | fcZero | fcSubnormal, KnownSrc, Q,
-                          Depth + 1);
-
-      Known = KnownFPClass::fdiv_self(KnownSrc, Mode);
-      break;
-    }
-
-    const bool WantNegative = (InterestedClasses & fcNegative) != fcNone;
-    const bool WantPositive = (InterestedClasses & fcPositive) != fcNone;
-    if (!WantNan && !WantNegative && !WantPositive)
-      break;
-
-    KnownFPClass KnownLHS, KnownRHS;
-    computeKnownFPClass(Op->getOperand(1), DemandedElts, fcAllFlags, KnownRHS,
-                        Q, Depth + 1);
-
-    bool KnowSomethingUseful =
-        KnownRHS.isKnownNever(fcSNan) ||
-        KnownRHS.isKnownNever(fcNegNormal | fcNegSubnormal) ||
-        KnownRHS.isKnownNever(fcPosNormal | fcPosSubnormal);
-
-    if (KnowSomethingUseful)
-      computeKnownFPClass(Op->getOperand(0), DemandedElts, fcAllFlags, KnownLHS,
-                          Q, Depth + 1);
-
-    Known = KnownFPClass::fdiv(KnownLHS, KnownRHS, Mode);
+    computeKnownFPClassForFDiv(Op, DemandedElts, InterestedClasses, Known, Q,
+                               Depth);
     break;
   }
   case Instruction::FRem: {
