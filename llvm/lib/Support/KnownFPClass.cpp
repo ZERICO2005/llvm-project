@@ -793,116 +793,268 @@ KnownFPClass KnownFPClass::fsub(const APFloat &LHS,
   return fadd_constant(LHS, KnownRHS_, RM, Mode, MayBeNSZ, /*NegateRHS=*/true);
 }
 
-KnownFPClass KnownFPClass::fmul(const KnownFPClass &KnownLHS_,
-                                const KnownFPClass &KnownRHS_,
-                                DenormalMode Mode, bool MayBeNSZ) {
-  KnownFPClass KnownLHS = applyInputDenormalMode(KnownLHS_, Mode);
-  KnownFPClass KnownRHS = applyInputDenormalMode(KnownRHS_, Mode);
+namespace {
 
-  if (!KnownLHS.isKnownNever(fcZero) && MayBeNSZ)
-    KnownLHS |= fcZero;
-  if (!KnownRHS.isKnownNever(fcZero) && MayBeNSZ)
-    KnownRHS |= fcZero;
+// TODO: Turn this into a class and add getters if UnroundedFMul is used
+// outside this file. This is because the fields of UnroundedFMul are unstable
+// and should not be relied upon.
+struct UnroundedFMul {
+  bool NeverNaN = false;
+  bool NeverSNaN = false;
 
-  KnownFPClass Known;
+  bool NeverExactPosInf = false;
+  bool NeverExactNegInf = false;
 
-  // fmul will xor the sign-bit of non-NaN inputs:
-  // +X * +Y or -X * -Y => +Q
-  // +X * -Y or -X * +Y => -Q
+  bool NeverExactPosZero = false;
+  bool NeverExactNegZero = false;
 
-  Known.propagateNonSNaN(KnownLHS, KnownRHS);
+  // Overflow is defined as max-normal < product < exact-infinity.
+  bool NeverPosOverflow = false;
+  bool NeverNegOverflow = false;
+
+  // Underflow is defined as exact-zero < product < min-subnormal.
+  bool NeverPosUnderflow = false;
+  bool NeverNegUnderflow = false;
+
+  // non-zero-finite defined as exact-zero < product < exact-infinity.
+  bool NeverPosNonZeroFinite = false;
+  bool NeverNegNonZeroFinite = false;
+
+  // The compute functions take the unprocessed operands, and apply the input
+  // denormal mode and nsz to them. The output denormal mode is not applied,
+  // since the product is unrounded.
+
+  // Computes the unrounded result for fmul(x, y).
+  static UnroundedFMul compute(const KnownFPClass &LHS, const KnownFPClass &RHS,
+                               DenormalMode Mode, bool MayBeNSZ);
+
+  // Computes the unrounded result for fmul(x, x).
+  static UnroundedFMul computeSquare(const KnownFPClass &Src, DenormalMode Mode,
+                                     bool MayBeNSZ);
+
+  // Computes the unrounded result for fmul(x, -x).
+  static UnroundedFMul computeNegSquare(const KnownFPClass &Src,
+                                        DenormalMode Mode, bool MayBeNSZ);
+};
+
+UnroundedFMul UnroundedFMul::compute(const KnownFPClass &LHS_,
+                                     const KnownFPClass &RHS_,
+                                     DenormalMode Mode, bool MayBeNSZ) {
+  KnownFPClass LHS = KnownFPClass::applyInputDenormalMode(LHS_, Mode);
+  KnownFPClass RHS = KnownFPClass::applyInputDenormalMode(RHS_, Mode);
+
+  if (!LHS.isKnownNever(fcZero) && MayBeNSZ)
+    LHS |= fcZero;
+  if (!RHS.isKnownNever(fcZero) && MayBeNSZ)
+    RHS |= fcZero;
+
+  UnroundedFMul Mul;
+
+  Mul.NeverSNaN = LHS.isKnownNever(fcSNan) && RHS.isKnownNever(fcSNan);
 
   // NaN is generated from 0.0 * inf and inf * 0.0.
-  if (KnownLHS.isKnownNeverNaN() && KnownRHS.isKnownNeverNaN() &&
-      (KnownRHS.isKnownNeverInfinity() || KnownLHS.isKnownNever(fcZero)) &&
-      (KnownLHS.isKnownNeverInfinity() || KnownRHS.isKnownNever(fcZero)))
+  Mul.NeverNaN = LHS.isKnownNever(fcNan) && RHS.isKnownNever(fcNan) &&
+                 (RHS.isKnownNever(fcInf) || LHS.isKnownNever(fcZero)) &&
+                 (LHS.isKnownNever(fcInf) || RHS.isKnownNever(fcZero));
+
+  // Exact conditions for ruling out exact infinities.
+  Mul.NeverExactPosInf =
+      (LHS.isKnownNever(fcPosInf) ||
+       RHS.isKnownNever(fcPosInf | fcPosNormal | fcPosSubnormal)) &&
+      (RHS.isKnownNever(fcPosInf) ||
+       LHS.isKnownNever(fcPosInf | fcPosNormal | fcPosSubnormal)) &&
+      (LHS.isKnownNever(fcNegInf) ||
+       RHS.isKnownNever(fcNegInf | fcNegNormal | fcNegSubnormal)) &&
+      (RHS.isKnownNever(fcNegInf) ||
+       LHS.isKnownNever(fcNegInf | fcNegNormal | fcNegSubnormal));
+  Mul.NeverExactNegInf =
+      (LHS.isKnownNever(fcPosInf) ||
+       RHS.isKnownNever(fcNegInf | fcNegNormal | fcNegSubnormal)) &&
+      (RHS.isKnownNever(fcPosInf) ||
+       LHS.isKnownNever(fcNegInf | fcNegNormal | fcNegSubnormal)) &&
+      (LHS.isKnownNever(fcNegInf) ||
+       RHS.isKnownNever(fcPosInf | fcPosNormal | fcPosSubnormal)) &&
+      (RHS.isKnownNever(fcNegInf) ||
+       LHS.isKnownNever(fcPosInf | fcPosNormal | fcPosSubnormal));
+
+  // Exact conditions for ruling out exact zeroes.
+  Mul.NeverExactPosZero =
+      (LHS.isKnownNever(fcPosZero) || RHS.isKnownNever(fcPosFinite)) &&
+      (RHS.isKnownNever(fcPosZero) || LHS.isKnownNever(fcPosFinite)) &&
+      (LHS.isKnownNever(fcNegZero) || RHS.isKnownNever(fcNegFinite)) &&
+      (RHS.isKnownNever(fcNegZero) || LHS.isKnownNever(fcNegFinite));
+  Mul.NeverExactNegZero =
+      (LHS.isKnownNever(fcPosZero) || RHS.isKnownNever(fcNegFinite)) &&
+      (RHS.isKnownNever(fcPosZero) || LHS.isKnownNever(fcNegFinite)) &&
+      (LHS.isKnownNever(fcNegZero) || RHS.isKnownNever(fcPosFinite)) &&
+      (RHS.isKnownNever(fcNegZero) || LHS.isKnownNever(fcPosFinite));
+
+  // Approximate conditions for ruling out overflow.
+  Mul.NeverPosOverflow = (LHS.isKnownNever(fcPosSubnormal | fcPosNormal) ||
+                          RHS.isKnownNever(fcPosSubnormal | fcPosNormal)) &&
+                         (LHS.isKnownNever(fcNegSubnormal | fcNegNormal) ||
+                          RHS.isKnownNever(fcNegSubnormal | fcNegNormal));
+  Mul.NeverNegOverflow = (LHS.isKnownNever(fcPosSubnormal | fcPosNormal) ||
+                          RHS.isKnownNever(fcNegSubnormal | fcNegNormal)) &&
+                         (LHS.isKnownNever(fcNegSubnormal | fcNegNormal) ||
+                          RHS.isKnownNever(fcPosSubnormal | fcPosNormal));
+
+  // Approximate conditions for ruling out underflow.
+  Mul.NeverPosUnderflow = (LHS.isKnownNever(fcPosSubnormal | fcPosNormal) ||
+                           RHS.isKnownNever(fcPosSubnormal | fcPosNormal)) &&
+                          (LHS.isKnownNever(fcNegSubnormal | fcNegNormal) ||
+                           RHS.isKnownNever(fcNegSubnormal | fcNegNormal));
+  Mul.NeverNegUnderflow = (LHS.isKnownNever(fcPosSubnormal | fcPosNormal) ||
+                           RHS.isKnownNever(fcNegSubnormal | fcNegNormal)) &&
+                          (LHS.isKnownNever(fcNegSubnormal | fcNegNormal) ||
+                           RHS.isKnownNever(fcPosSubnormal | fcPosNormal));
+
+  // Normal and subnormal results require two non-zero finite operands.
+  Mul.NeverPosNonZeroFinite =
+      (LHS.isKnownNever(fcPosSubnormal | fcPosNormal) ||
+       RHS.isKnownNever(fcPosSubnormal | fcPosNormal)) &&
+      (LHS.isKnownNever(fcNegSubnormal | fcNegNormal) ||
+       RHS.isKnownNever(fcNegSubnormal | fcNegNormal));
+  Mul.NeverNegNonZeroFinite =
+      (LHS.isKnownNever(fcPosSubnormal | fcPosNormal) ||
+       RHS.isKnownNever(fcNegSubnormal | fcNegNormal)) &&
+      (LHS.isKnownNever(fcNegSubnormal | fcNegNormal) ||
+       RHS.isKnownNever(fcPosSubnormal | fcPosNormal));
+
+  return Mul;
+}
+
+UnroundedFMul UnroundedFMul::computeSquare(const KnownFPClass &Src_,
+                                           DenormalMode Mode, bool MayBeNSZ) {
+  KnownFPClass Src = KnownFPClass::applyInputDenormalMode(Src_, Mode);
+  if (!Src.isKnownNever(fcZero) && MayBeNSZ)
+    Src |= fcZero;
+
+  UnroundedFMul Mul;
+
+  // 0.0 * inf and inf * 0.0 are impossible.
+  Mul.NeverSNaN = Src.isKnownNever(fcSNan);
+  Mul.NeverNaN = Src.isKnownNever(fcNan);
+
+  // x * x is non-negative.
+  Mul.NeverExactNegInf = true;
+  Mul.NeverNegOverflow = true;
+  Mul.NeverNegUnderflow = true;
+  Mul.NeverNegNonZeroFinite = true;
+
+  // nsz may choose different zeros.
+  Mul.NeverExactNegZero = !MayBeNSZ || Src.isKnownNever(fcZero);
+
+  Mul.NeverExactPosInf = Src.isKnownNever(fcInf);
+  Mul.NeverExactPosZero = Src.isKnownNever(fcZero);
+
+  // Approximate conditions for ruling out overflow and underflow.
+  Mul.NeverPosOverflow = Src.isKnownNever(fcSubnormal | fcNormal);
+  Mul.NeverPosUnderflow = Src.isKnownNever(fcSubnormal | fcNormal);
+
+  // Normal and subnormal results require a non-zero finite operand.
+  Mul.NeverPosNonZeroFinite = Src.isKnownNever(fcSubnormal | fcNormal);
+
+  return Mul;
+}
+
+UnroundedFMul UnroundedFMul::computeNegSquare(const KnownFPClass &Src_,
+                                              DenormalMode Mode,
+                                              bool MayBeNSZ) {
+  KnownFPClass Src = KnownFPClass::applyInputDenormalMode(Src_, Mode);
+  if (!Src.isKnownNever(fcZero) && MayBeNSZ)
+    Src |= fcZero;
+
+  UnroundedFMul Mul;
+
+  // 0.0 * inf and inf * 0.0 are impossible.
+  Mul.NeverSNaN = Src.isKnownNever(fcSNan);
+  Mul.NeverNaN = Src.isKnownNever(fcNan);
+
+  // x * -x is non-positive.
+  Mul.NeverExactPosInf = true;
+  Mul.NeverPosOverflow = true;
+  Mul.NeverPosUnderflow = true;
+  Mul.NeverPosNonZeroFinite = true;
+
+  // nsz may choose different zeros. flush(-x) * flush(x) is +0.0 * +0.0 when
+  // a denormal is flushed to +0.0, unlike -(x * x).
+  Mul.NeverExactPosZero =
+      (!Mode.inputsMayBePositiveZero() || Src.isKnownNever(fcSubnormal)) &&
+      (!MayBeNSZ || Src.isKnownNever(fcZero));
+
+  Mul.NeverExactNegInf = Src.isKnownNever(fcInf);
+  Mul.NeverExactNegZero = Src.isKnownNever(fcZero);
+
+  // Approximate conditions for ruling out overflow and underflow.
+  Mul.NeverNegOverflow = Src.isKnownNever(fcSubnormal | fcNormal);
+  Mul.NeverNegUnderflow = Src.isKnownNever(fcSubnormal | fcNormal);
+
+  // Normal and subnormal results require a non-zero finite operand.
+  Mul.NeverNegNonZeroFinite = Src.isKnownNever(fcSubnormal | fcNormal);
+
+  return Mul;
+}
+
+} // end anonymous namespace
+
+// Computes the rounded result for fmul from the unrounded result, then applies
+// the output denormal mode.
+static KnownFPClass round_product(const UnroundedFMul &Mul, RoundingMode RM,
+                                  DenormalMode Mode) {
+  KnownFPClass Known;
+
+  if (Mul.NeverSNaN)
+    Known.knownNot(fcSNan);
+  if (Mul.NeverNaN)
     Known.knownNot(fcNan);
 
   // Infinity may be produced from two non-zero inputs.
-  if ((KnownLHS.isKnownNever(fcPosSubnormal | fcPosNormal | fcPosInf) ||
-       KnownRHS.isKnownNever(fcPosSubnormal | fcPosNormal | fcPosInf)) &&
-      (KnownLHS.isKnownNever(fcNegSubnormal | fcNegNormal | fcNegInf) ||
-       KnownRHS.isKnownNever(fcNegSubnormal | fcNegNormal | fcNegInf)))
+  if (Mul.NeverExactPosInf && Mul.NeverPosOverflow)
     Known.knownNot(fcPosInf);
-  if ((KnownLHS.isKnownNever(fcPosSubnormal | fcPosNormal | fcPosInf) ||
-       KnownRHS.isKnownNever(fcNegSubnormal | fcNegNormal | fcNegInf)) &&
-      (KnownLHS.isKnownNever(fcNegSubnormal | fcNegNormal | fcNegInf) ||
-       KnownRHS.isKnownNever(fcPosSubnormal | fcPosNormal | fcPosInf)))
+  if (Mul.NeverExactNegInf && Mul.NeverNegOverflow)
     Known.knownNot(fcNegInf);
 
   // Normal and subnormal results require two non-zero finite operands.
-  if ((KnownLHS.isKnownNever(fcPosSubnormal | fcPosNormal) ||
-       KnownRHS.isKnownNever(fcPosSubnormal | fcPosNormal)) &&
-      (KnownLHS.isKnownNever(fcNegSubnormal | fcNegNormal) ||
-       KnownRHS.isKnownNever(fcNegSubnormal | fcNegNormal)))
+  if (Mul.NeverPosNonZeroFinite)
     Known.knownNot(fcPosSubnormal | fcPosNormal);
-  if ((KnownLHS.isKnownNever(fcPosSubnormal | fcPosNormal) ||
-       KnownRHS.isKnownNever(fcNegSubnormal | fcNegNormal)) &&
-      (KnownLHS.isKnownNever(fcNegSubnormal | fcNegNormal) ||
-       KnownRHS.isKnownNever(fcPosSubnormal | fcPosNormal)))
+  if (Mul.NeverNegNonZeroFinite)
     Known.knownNot(fcNegSubnormal | fcNegNormal);
 
   // Zero may be produced from two finite inputs.
-  if ((KnownLHS.isKnownNever(fcPosFinite) ||
-       KnownRHS.isKnownNever(fcPosFinite)) &&
-      (KnownLHS.isKnownNever(fcNegFinite) ||
-       KnownRHS.isKnownNever(fcNegFinite)))
+  if (Mul.NeverExactPosZero && Mul.NeverPosUnderflow)
     Known.knownNot(fcPosZero);
-  if ((KnownLHS.isKnownNever(fcPosFinite) ||
-       KnownRHS.isKnownNever(fcNegFinite)) &&
-      (KnownLHS.isKnownNever(fcNegFinite) ||
-       KnownRHS.isKnownNever(fcPosFinite)))
+  if (Mul.NeverExactNegZero && Mul.NeverNegUnderflow)
     Known.knownNot(fcNegZero);
 
-  return applyOutputDenormalMode(Known, Mode);
+  return KnownFPClass::applyOutputDenormalMode(Known, Mode);
 }
 
-KnownFPClass KnownFPClass::square(const KnownFPClass &KnownSrc_,
+KnownFPClass KnownFPClass::fmul(const KnownFPClass &KnownLHS,
+                                const KnownFPClass &KnownRHS, DenormalMode Mode,
+                                bool MayBeNSZ) {
+  const UnroundedFMul Mul =
+      UnroundedFMul::compute(KnownLHS, KnownRHS, Mode, MayBeNSZ);
+
+  return round_product(Mul, RoundingMode::Dynamic, Mode);
+}
+
+KnownFPClass KnownFPClass::square(const KnownFPClass &KnownSrc,
                                   DenormalMode Mode, bool MayBeNSZ) {
-  KnownFPClass KnownSrc = applyInputDenormalMode(KnownSrc_, Mode);
+  const UnroundedFMul Mul =
+      UnroundedFMul::computeSquare(KnownSrc, Mode, MayBeNSZ);
 
-  KnownFPClass Known =
-      fmul(KnownSrc, KnownSrc, DenormalMode::getIEEE(), MayBeNSZ);
-
-  // 0.0 * inf and inf * 0.0 are impossible.
-  Known.propagateNonNaN(KnownSrc);
-
-  // X * X is always non-negative or a NaN.
-  Known.knownNot(fcNegSubnormal | fcNegNormal | fcNegInf);
-
-  // nsz may flip the sign of either zero operand, producing -0.0.
-  if (KnownSrc.isKnownNever(fcZero) || !MayBeNSZ)
-    Known.knownNot(fcNegZero);
-
-  return applyOutputDenormalMode(Known, Mode);
+  return round_product(Mul, RoundingMode::Dynamic, Mode);
 }
 
-KnownFPClass KnownFPClass::neg_square(const KnownFPClass &KnownSrc_,
+KnownFPClass KnownFPClass::neg_square(const KnownFPClass &KnownSrc,
                                       DenormalMode Mode, bool MayBeNSZ) {
   // neg_square matches (-x) * x or x * (-x), not -(x * x). The latter differs
   // when denormals are flushed to +0.0 (DAPZ) since fneg does not flush.
-  const KnownFPClass KnownNeg_ = fneg(KnownSrc_);
-  const bool InputMayFlush = !KnownSrc_.isKnownNever(fcSubnormal);
+  const UnroundedFMul Mul =
+      UnroundedFMul::computeNegSquare(KnownSrc, Mode, MayBeNSZ);
 
-  KnownFPClass KnownSrc = applyInputDenormalMode(KnownSrc_, Mode);
-  KnownFPClass KnownNeg = applyInputDenormalMode(KnownNeg_, Mode);
-
-  KnownFPClass Known =
-      fmul(KnownSrc, KnownNeg, DenormalMode::getIEEE(), MayBeNSZ);
-
-  // -X * X is always negative, zero, or a NaN.
-  Known.knownNot(fcPosSubnormal | fcPosNormal | fcPosInf);
-
-  // Zero results are -0.0 unless a denormal input is flushed to +0.0, or nsz
-  // flips the sign of either zero operand.
-  if ((!InputMayFlush || !Mode.inputsMayBePositiveZero()) &&
-      (KnownSrc.isKnownNever(fcZero) || !MayBeNSZ))
-    Known.knownNot(fcPosZero);
-
-  Known.propagateNonNaN(KnownSrc);
-
-  // Flushing a negative subnormal result may still produce +0.0.
-  return applyOutputDenormalMode(Known, Mode);
+  return round_product(Mul, RoundingMode::Dynamic, Mode);
 }
 
 // TODO: This generalizes to known ranges
@@ -1071,152 +1223,126 @@ KnownFPClass KnownFPClass::frem_self(const KnownFPClass &KnownSrc_,
   return Known;
 }
 
-static KnownFPClass fma_impl(const KnownFPClass &KnownLHS,
-                             const KnownFPClass &KnownRHS) {
+// Assumes that the rounding mode is Dynamic.
+static KnownFPClass fma_impl(const KnownFPClass &Product,
+                             const KnownFPClass &Addend) {
   KnownFPClass Known;
 
-  if (KnownLHS.cannotBeOrderedLessThanZero() &&
-      KnownRHS.cannotBeOrderedLessThanZero()) {
+  if (Product.cannotBeOrderedLessThanZero() &&
+      Addend.cannotBeOrderedLessThanZero()) {
     Known.knownNot(KnownFPClass::OrderedLessThanZeroMask);
 
     // This can't underflow if one of the operands is known normal.
-    if (KnownLHS.isKnownNever(fcZero | fcPosSubnormal) ||
-        KnownRHS.isKnownNever(fcZero | fcPosSubnormal))
+    if (Product.isKnownNever(fcZero | fcPosSubnormal) ||
+        Addend.isKnownNever(fcZero | fcPosSubnormal))
       Known.knownNot(fcZero | fcPosSubnormal);
   }
 
-  if (KnownLHS.cannotBeOrderedGreaterThanZero() &&
-      KnownRHS.cannotBeOrderedGreaterThanZero()) {
+  if (Product.cannotBeOrderedGreaterThanZero() &&
+      Addend.cannotBeOrderedGreaterThanZero()) {
     Known.knownNot(KnownFPClass::OrderedGreaterThanZeroMask);
 
     // This can't underflow if one of the operands is known normal.
-    if (KnownLHS.isKnownNever(fcZero | fcNegSubnormal) ||
-        KnownRHS.isKnownNever(fcZero | fcNegSubnormal))
+    if (Product.isKnownNever(fcZero | fcNegSubnormal) ||
+        Addend.isKnownNever(fcZero | fcNegSubnormal))
       Known.knownNot(fcZero | fcNegSubnormal);
   }
 
-  if (KnownLHS.isKnownNever(fcNegative) && KnownRHS.isKnownNever(fcNegative))
+  if (Product.isKnownNever(fcNegative) && Addend.isKnownNever(fcNegative))
     Known.knownNot(fcNegZero);
 
-  if (KnownLHS.isKnownNever(fcPositive) && KnownRHS.isKnownNever(fcPositive))
+  if (Product.isKnownNever(fcPositive) && Addend.isKnownNever(fcPositive))
     Known.knownNot(fcPosZero);
 
   return Known;
 }
 
-KnownFPClass KnownFPClass::fma(const KnownFPClass &KnownLHS_,
-                               const KnownFPClass &KnownRHS_,
+KnownFPClass KnownFPClass::fma(const KnownFPClass &KnownLHS,
+                               const KnownFPClass &KnownRHS,
                                const KnownFPClass &KnownAddend_,
                                DenormalMode Mode, bool MayBeNSZ) {
-  KnownFPClass KnownLHS = applyInputDenormalMode(KnownLHS_, Mode);
-  KnownFPClass KnownRHS = applyInputDenormalMode(KnownRHS_, Mode);
   KnownFPClass KnownAddend = applyInputDenormalMode(KnownAddend_, Mode);
-
-  if (!KnownLHS.isKnownNever(fcZero) && MayBeNSZ)
-    KnownLHS |= fcZero;
-  if (!KnownRHS.isKnownNever(fcZero) && MayBeNSZ)
-    KnownRHS |= fcZero;
   if (!KnownAddend.isKnownNever(fcZero) && MayBeNSZ)
     KnownAddend |= fcZero;
 
-  KnownFPClass Mul =
-      fmul(KnownLHS, KnownRHS, DenormalMode::getIEEE(), /*MayBeNSZ=*/false);
+  const UnroundedFMul Mul =
+      UnroundedFMul::compute(KnownLHS, KnownRHS, Mode, MayBeNSZ);
+
+  KnownFPClass Product =
+      round_product(Mul, RoundingMode::Dynamic, DenormalMode::getIEEE());
 
   // FMA differs from the base fmul + fadd handling only in the treatment of -0
   // results.
   //
   // If the multiply is a -0 due to rounding, the final -0 + 0 will be -0,
   // unlike for a separate fadd.
-  KnownFPClass Known = fma_impl(Mul, KnownAddend);
+  KnownFPClass Known = fma_impl(Product, KnownAddend);
 
   // propagateNonSNaN for 3 arguments.
-  if (KnownLHS.isKnownNever(fcSNan) && KnownRHS.isKnownNever(fcSNan) &&
-      KnownAddend.isKnownNever(fcSNan))
+  if (Mul.NeverSNaN && KnownAddend.isKnownNever(fcSNan))
     Known.knownNot(fcSNan);
 
-  // Rule out NaN.
-  if (KnownLHS.isKnownNeverNaN() && KnownRHS.isKnownNeverNaN() &&
-      KnownAddend.isKnownNeverNaN()) {
-    // NaN is produced when zero is multiplied by infinity, or when adding two
-    // exact infinities of the opposite sign. An exact infinity requires at
-    // least one infinite operand.
-
-    const bool NeverZeroMulInf =
-        (KnownLHS.isKnownNever(fcInf) || KnownRHS.isKnownNever(fcZero)) &&
-        (KnownRHS.isKnownNever(fcInf) || KnownLHS.isKnownNever(fcZero));
-    // Multiplying infinity by a non-zero finite may change the sign.
-    const bool NeverExactPosInf =
-        (KnownLHS.isKnownNever(fcPosInf) ||
-         KnownRHS.isKnownNever(fcPosInf | fcPosNormal | fcPosSubnormal)) &&
-        (KnownRHS.isKnownNever(fcPosInf) ||
-         KnownLHS.isKnownNever(fcPosInf | fcPosNormal | fcPosSubnormal)) &&
-        (KnownLHS.isKnownNever(fcNegInf) ||
-         KnownRHS.isKnownNever(fcNegInf | fcNegNormal | fcNegSubnormal)) &&
-        (KnownRHS.isKnownNever(fcNegInf) ||
-         KnownLHS.isKnownNever(fcNegInf | fcNegNormal | fcNegSubnormal));
-    const bool NeverExactNegInf =
-        (KnownLHS.isKnownNever(fcPosInf) ||
-         KnownRHS.isKnownNever(fcNegInf | fcNegNormal | fcNegSubnormal)) &&
-        (KnownRHS.isKnownNever(fcPosInf) ||
-         KnownLHS.isKnownNever(fcNegInf | fcNegNormal | fcNegSubnormal)) &&
-        (KnownLHS.isKnownNever(fcNegInf) ||
-         KnownRHS.isKnownNever(fcPosInf | fcPosNormal | fcPosSubnormal)) &&
-        (KnownRHS.isKnownNever(fcNegInf) ||
-         KnownLHS.isKnownNever(fcPosInf | fcPosNormal | fcPosSubnormal));
-    if (NeverZeroMulInf &&
-        (KnownAddend.isKnownNever(fcPosInf) || NeverExactNegInf) &&
-        (KnownAddend.isKnownNever(fcNegInf) || NeverExactPosInf))
-      Known.knownNot(fcNan);
-  }
+  // NaN is produced when zero is multiplied by infinity, or when adding two
+  // exact infinities of the opposite sign. The product is not rounded, so it
+  // can only be infinite if it is an exact infinity.
+  if (Mul.NeverNaN && KnownAddend.isKnownNeverNaN() &&
+      (KnownAddend.isKnownNever(fcPosInf) || Mul.NeverExactNegInf) &&
+      (KnownAddend.isKnownNever(fcNegInf) || Mul.NeverExactPosInf))
+    Known.knownNot(fcNan);
 
   return applyOutputDenormalMode(Known, Mode);
 }
 
-KnownFPClass KnownFPClass::fma_square(const KnownFPClass &KnownSquared_,
+KnownFPClass KnownFPClass::fma_square(const KnownFPClass &KnownSquared,
                                       const KnownFPClass &KnownAddend_,
                                       DenormalMode Mode, bool MayBeNSZ) {
-  KnownFPClass KnownSquared = applyInputDenormalMode(KnownSquared_, Mode);
   KnownFPClass KnownAddend = applyInputDenormalMode(KnownAddend_, Mode);
-
   if (!KnownAddend.isKnownNever(fcZero) && MayBeNSZ)
     KnownAddend |= fcZero;
 
-  KnownFPClass Squared =
-      square(KnownSquared, DenormalMode::getIEEE(), MayBeNSZ);
-  KnownFPClass Known = fma_impl(Squared, KnownAddend);
+  const UnroundedFMul Mul =
+      UnroundedFMul::computeSquare(KnownSquared, Mode, MayBeNSZ);
+  KnownFPClass Product =
+      round_product(Mul, RoundingMode::Dynamic, DenormalMode::getIEEE());
 
-  Known.propagateNonSNaN(KnownSquared, KnownAddend);
+  KnownFPClass Known = fma_impl(Product, KnownAddend);
+
+  // propagateNonSNaN for 3 arguments.
+  if (Mul.NeverSNaN && KnownAddend.isKnownNever(fcSNan))
+    Known.knownNot(fcSNan);
 
   // Only fma(+inf, +inf, -inf) and fma(-inf, -inf, -inf) produce NaN when
   // squaring.
-  if (KnownSquared.isKnownNeverNaN() && KnownAddend.isKnownNeverNaN() &&
-      (KnownSquared.isKnownNever(fcInf) || KnownAddend.isKnownNever(fcNegInf)))
+  if (Mul.NeverNaN && KnownAddend.isKnownNeverNaN() &&
+      (Mul.NeverExactPosInf || KnownAddend.isKnownNever(fcNegInf)))
     Known.knownNot(fcNan);
 
   return applyOutputDenormalMode(Known, Mode);
 }
 
-KnownFPClass KnownFPClass::fma_neg_square(const KnownFPClass &KnownSquared_,
+KnownFPClass KnownFPClass::fma_neg_square(const KnownFPClass &KnownSquared,
                                           const KnownFPClass &KnownAddend_,
                                           DenormalMode Mode, bool MayBeNSZ) {
-  KnownFPClass KnownSquared = applyInputDenormalMode(KnownSquared_, Mode);
   KnownFPClass KnownAddend = applyInputDenormalMode(KnownAddend_, Mode);
-
   if (!KnownAddend.isKnownNever(fcZero) && MayBeNSZ)
     KnownAddend |= fcZero;
 
-  KnownFPClass NegSquared = neg_square(
-      KnownSquared_, DenormalMode(DenormalMode::IEEE, Mode.Input), MayBeNSZ);
-  KnownFPClass Known = fma_impl(NegSquared, KnownAddend);
+  const UnroundedFMul Mul =
+      UnroundedFMul::computeNegSquare(KnownSquared, Mode, MayBeNSZ);
+  KnownFPClass Product =
+      round_product(Mul, RoundingMode::Dynamic, DenormalMode::getIEEE());
+
+  KnownFPClass Known = fma_impl(Product, KnownAddend);
+
+  // propagateNonSNaN for 3 arguments.
+  if (Mul.NeverSNaN && KnownAddend.isKnownNever(fcSNan))
+    Known.knownNot(fcSNan);
 
   // A NaN can only arise from non-NaN inputs via fma(-inf, -(-inf), +inf) and
   // fma(+inf, -(+inf), +inf).
-  if (KnownSquared.isKnownNeverNaN() && KnownAddend.isKnownNeverNaN() &&
-      (KnownSquared.isKnownNeverInfinity() ||
-       KnownAddend.isKnownNeverPosInfinity()))
+  if (Mul.NeverNaN && KnownAddend.isKnownNeverNaN() &&
+      (Mul.NeverExactNegInf || KnownAddend.isKnownNever(fcPosInf)))
     Known.knownNot(fcNan);
-
-  Known.propagateNonSNaN(KnownSquared, KnownAddend);
 
   return applyOutputDenormalMode(Known, Mode);
 }
