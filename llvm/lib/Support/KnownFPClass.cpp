@@ -1223,38 +1223,44 @@ KnownFPClass KnownFPClass::frem_self(const KnownFPClass &KnownSrc_,
   return Known;
 }
 
-// Assumes that the rounding mode is Dynamic.
-static KnownFPClass fma_impl(const KnownFPClass &Product,
-                             const KnownFPClass &Addend) {
+// Computes the rounded result for fma from the unrounded product and the
+// addend, then applies the output denormal mode.
+static KnownFPClass round_fma(const UnroundedFMul &Mul,
+                              const KnownFPClass &Addend, RoundingMode RM,
+                              DenormalMode Mode) {
   KnownFPClass Known;
 
-  if (Product.cannotBeOrderedLessThanZero() &&
+  if (Mul.NeverExactNegInf && Mul.NeverNegNonZeroFinite &&
       Addend.cannotBeOrderedLessThanZero()) {
     Known.knownNot(KnownFPClass::OrderedLessThanZeroMask);
 
     // This can't underflow if one of the operands is known normal.
-    if (Product.isKnownNever(fcZero | fcPosSubnormal) ||
+    if ((Mul.NeverExactPosZero && Mul.NeverExactNegZero &&
+         Mul.NeverPosNonZeroFinite) ||
         Addend.isKnownNever(fcZero | fcPosSubnormal))
       Known.knownNot(fcZero | fcPosSubnormal);
   }
 
-  if (Product.cannotBeOrderedGreaterThanZero() &&
+  if (Mul.NeverExactPosInf && Mul.NeverPosNonZeroFinite &&
       Addend.cannotBeOrderedGreaterThanZero()) {
     Known.knownNot(KnownFPClass::OrderedGreaterThanZeroMask);
 
     // This can't underflow if one of the operands is known normal.
-    if (Product.isKnownNever(fcZero | fcNegSubnormal) ||
+    if ((Mul.NeverExactPosZero && Mul.NeverExactNegZero &&
+         Mul.NeverNegNonZeroFinite) ||
         Addend.isKnownNever(fcZero | fcNegSubnormal))
       Known.knownNot(fcZero | fcNegSubnormal);
   }
 
-  if (Product.isKnownNever(fcNegative) && Addend.isKnownNever(fcNegative))
+  if (Mul.NeverExactNegInf && Mul.NeverNegNonZeroFinite &&
+      Mul.NeverExactNegZero && Addend.isKnownNever(fcNegative))
     Known.knownNot(fcNegZero);
 
-  if (Product.isKnownNever(fcPositive) && Addend.isKnownNever(fcPositive))
+  if (Mul.NeverExactPosInf && Mul.NeverPosNonZeroFinite &&
+      Mul.NeverExactPosZero && Addend.isKnownNever(fcPositive))
     Known.knownNot(fcPosZero);
 
-  return Known;
+  return KnownFPClass::applyOutputDenormalMode(Known, Mode);
 }
 
 KnownFPClass KnownFPClass::fma(const KnownFPClass &KnownLHS,
@@ -1268,15 +1274,12 @@ KnownFPClass KnownFPClass::fma(const KnownFPClass &KnownLHS,
   const UnroundedFMul Mul =
       UnroundedFMul::compute(KnownLHS, KnownRHS, Mode, MayBeNSZ);
 
-  KnownFPClass Product =
-      round_product(Mul, RoundingMode::Dynamic, DenormalMode::getIEEE());
-
   // FMA differs from the base fmul + fadd handling only in the treatment of -0
   // results.
   //
   // If the multiply is a -0 due to rounding, the final -0 + 0 will be -0,
   // unlike for a separate fadd.
-  KnownFPClass Known = fma_impl(Product, KnownAddend);
+  KnownFPClass Known = round_fma(Mul, KnownAddend, RoundingMode::Dynamic, Mode);
 
   // propagateNonSNaN for 3 arguments.
   if (Mul.NeverSNaN && KnownAddend.isKnownNever(fcSNan))
@@ -1290,7 +1293,7 @@ KnownFPClass KnownFPClass::fma(const KnownFPClass &KnownLHS,
       (KnownAddend.isKnownNever(fcNegInf) || Mul.NeverExactPosInf))
     Known.knownNot(fcNan);
 
-  return applyOutputDenormalMode(Known, Mode);
+  return Known;
 }
 
 KnownFPClass KnownFPClass::fma_square(const KnownFPClass &KnownSquared,
@@ -1302,10 +1305,8 @@ KnownFPClass KnownFPClass::fma_square(const KnownFPClass &KnownSquared,
 
   const UnroundedFMul Mul =
       UnroundedFMul::computeSquare(KnownSquared, Mode, MayBeNSZ);
-  KnownFPClass Product =
-      round_product(Mul, RoundingMode::Dynamic, DenormalMode::getIEEE());
 
-  KnownFPClass Known = fma_impl(Product, KnownAddend);
+  KnownFPClass Known = round_fma(Mul, KnownAddend, RoundingMode::Dynamic, Mode);
 
   // propagateNonSNaN for 3 arguments.
   if (Mul.NeverSNaN && KnownAddend.isKnownNever(fcSNan))
@@ -1317,7 +1318,7 @@ KnownFPClass KnownFPClass::fma_square(const KnownFPClass &KnownSquared,
       (Mul.NeverExactPosInf || KnownAddend.isKnownNever(fcNegInf)))
     Known.knownNot(fcNan);
 
-  return applyOutputDenormalMode(Known, Mode);
+  return Known;
 }
 
 KnownFPClass KnownFPClass::fma_neg_square(const KnownFPClass &KnownSquared,
@@ -1329,10 +1330,8 @@ KnownFPClass KnownFPClass::fma_neg_square(const KnownFPClass &KnownSquared,
 
   const UnroundedFMul Mul =
       UnroundedFMul::computeNegSquare(KnownSquared, Mode, MayBeNSZ);
-  KnownFPClass Product =
-      round_product(Mul, RoundingMode::Dynamic, DenormalMode::getIEEE());
 
-  KnownFPClass Known = fma_impl(Product, KnownAddend);
+  KnownFPClass Known = round_fma(Mul, KnownAddend, RoundingMode::Dynamic, Mode);
 
   // propagateNonSNaN for 3 arguments.
   if (Mul.NeverSNaN && KnownAddend.isKnownNever(fcSNan))
@@ -1344,7 +1343,7 @@ KnownFPClass KnownFPClass::fma_neg_square(const KnownFPClass &KnownSquared,
       (Mul.NeverExactNegInf || KnownAddend.isKnownNever(fcPosInf)))
     Known.knownNot(fcNan);
 
-  return applyOutputDenormalMode(Known, Mode);
+  return Known;
 }
 
 KnownFPClass KnownFPClass::fmuladd(const KnownFPClass &KnownLHS,
