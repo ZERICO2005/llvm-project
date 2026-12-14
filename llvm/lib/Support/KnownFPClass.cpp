@@ -1224,11 +1224,26 @@ KnownFPClass KnownFPClass::frem_self(const KnownFPClass &KnownSrc_,
 }
 
 // Computes the rounded result for fma from the unrounded product and the
-// addend, then applies the output denormal mode.
+// unprocessed addend, then applies the output denormal mode.
 static KnownFPClass round_fma(const UnroundedFMul &Mul,
-                              const KnownFPClass &Addend, RoundingMode RM,
-                              DenormalMode Mode) {
+                              const KnownFPClass &Addend_, RoundingMode RM,
+                              DenormalMode Mode, bool MayBeNSZ) {
+  KnownFPClass Addend = KnownFPClass::applyInputDenormalMode(Addend_, Mode);
+  if (!Addend.isKnownNever(fcZero) && MayBeNSZ)
+    Addend |= fcZero;
+
   KnownFPClass Known;
+
+  if (Mul.NeverSNaN && Addend.isKnownNever(fcSNan))
+    Known.knownNot(fcSNan);
+
+  // NaN is produced when zero is multiplied by infinity, or when adding two
+  // exact infinities of the opposite sign. The product is not rounded, so it
+  // can only be infinite if it is an exact infinity.
+  if (Mul.NeverNaN && Addend.isKnownNeverNaN() &&
+      (Addend.isKnownNever(fcPosInf) || Mul.NeverExactNegInf) &&
+      (Addend.isKnownNever(fcNegInf) || Mul.NeverExactPosInf))
+    Known.knownNot(fcNan);
 
   if (Mul.NeverExactNegInf && Mul.NeverNegNonZeroFinite &&
       Addend.cannotBeOrderedLessThanZero()) {
@@ -1265,85 +1280,34 @@ static KnownFPClass round_fma(const UnroundedFMul &Mul,
 
 KnownFPClass KnownFPClass::fma(const KnownFPClass &KnownLHS,
                                const KnownFPClass &KnownRHS,
-                               const KnownFPClass &KnownAddend_,
+                               const KnownFPClass &KnownAddend,
                                DenormalMode Mode, bool MayBeNSZ) {
-  KnownFPClass KnownAddend = applyInputDenormalMode(KnownAddend_, Mode);
-  if (!KnownAddend.isKnownNever(fcZero) && MayBeNSZ)
-    KnownAddend |= fcZero;
-
   const UnroundedFMul Mul =
       UnroundedFMul::compute(KnownLHS, KnownRHS, Mode, MayBeNSZ);
 
-  // FMA differs from the base fmul + fadd handling only in the treatment of -0
-  // results.
-  //
-  // If the multiply is a -0 due to rounding, the final -0 + 0 will be -0,
-  // unlike for a separate fadd.
-  KnownFPClass Known = round_fma(Mul, KnownAddend, RoundingMode::Dynamic, Mode);
-
-  // propagateNonSNaN for 3 arguments.
-  if (Mul.NeverSNaN && KnownAddend.isKnownNever(fcSNan))
-    Known.knownNot(fcSNan);
-
-  // NaN is produced when zero is multiplied by infinity, or when adding two
-  // exact infinities of the opposite sign. The product is not rounded, so it
-  // can only be infinite if it is an exact infinity.
-  if (Mul.NeverNaN && KnownAddend.isKnownNeverNaN() &&
-      (KnownAddend.isKnownNever(fcPosInf) || Mul.NeverExactNegInf) &&
-      (KnownAddend.isKnownNever(fcNegInf) || Mul.NeverExactPosInf))
-    Known.knownNot(fcNan);
-
-  return Known;
+  return round_fma(Mul, KnownAddend, RoundingMode::Dynamic, Mode, MayBeNSZ);
 }
 
 KnownFPClass KnownFPClass::fma_square(const KnownFPClass &KnownSquared,
-                                      const KnownFPClass &KnownAddend_,
+                                      const KnownFPClass &KnownAddend,
                                       DenormalMode Mode, bool MayBeNSZ) {
-  KnownFPClass KnownAddend = applyInputDenormalMode(KnownAddend_, Mode);
-  if (!KnownAddend.isKnownNever(fcZero) && MayBeNSZ)
-    KnownAddend |= fcZero;
-
   const UnroundedFMul Mul =
       UnroundedFMul::computeSquare(KnownSquared, Mode, MayBeNSZ);
 
-  KnownFPClass Known = round_fma(Mul, KnownAddend, RoundingMode::Dynamic, Mode);
-
-  // propagateNonSNaN for 3 arguments.
-  if (Mul.NeverSNaN && KnownAddend.isKnownNever(fcSNan))
-    Known.knownNot(fcSNan);
-
   // Only fma(+inf, +inf, -inf) and fma(-inf, -inf, -inf) produce NaN when
   // squaring.
-  if (Mul.NeverNaN && KnownAddend.isKnownNeverNaN() &&
-      (Mul.NeverExactPosInf || KnownAddend.isKnownNever(fcNegInf)))
-    Known.knownNot(fcNan);
-
-  return Known;
+  return round_fma(Mul, KnownAddend, RoundingMode::Dynamic, Mode, MayBeNSZ);
 }
 
 KnownFPClass KnownFPClass::fma_neg_square(const KnownFPClass &KnownSquared,
-                                          const KnownFPClass &KnownAddend_,
+                                          const KnownFPClass &KnownAddend,
                                           DenormalMode Mode, bool MayBeNSZ) {
-  KnownFPClass KnownAddend = applyInputDenormalMode(KnownAddend_, Mode);
-  if (!KnownAddend.isKnownNever(fcZero) && MayBeNSZ)
-    KnownAddend |= fcZero;
-
   const UnroundedFMul Mul =
       UnroundedFMul::computeNegSquare(KnownSquared, Mode, MayBeNSZ);
 
-  KnownFPClass Known = round_fma(Mul, KnownAddend, RoundingMode::Dynamic, Mode);
-
-  // propagateNonSNaN for 3 arguments.
-  if (Mul.NeverSNaN && KnownAddend.isKnownNever(fcSNan))
-    Known.knownNot(fcSNan);
-
   // A NaN can only arise from non-NaN inputs via fma(-inf, -(-inf), +inf) and
   // fma(+inf, -(+inf), +inf).
-  if (Mul.NeverNaN && KnownAddend.isKnownNeverNaN() &&
-      (Mul.NeverExactNegInf || KnownAddend.isKnownNever(fcPosInf)))
-    Known.knownNot(fcNan);
-
-  return Known;
+  return round_fma(Mul, KnownAddend, RoundingMode::Dynamic, Mode, MayBeNSZ);
 }
 
 KnownFPClass KnownFPClass::fmuladd(const KnownFPClass &KnownLHS,
