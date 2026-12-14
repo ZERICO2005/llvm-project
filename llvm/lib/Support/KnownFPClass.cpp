@@ -1245,9 +1245,17 @@ static KnownFPClass round_fma(const UnroundedFMul &Mul,
       (Addend.isKnownNever(fcNegInf) || Mul.NeverExactPosInf))
     Known.knownNot(fcNan);
 
+  // Rule out infinity.
+  if (Mul.NeverExactPosInf && Mul.NeverPosNonZeroFinite &&
+      Addend.cannotBeOrderedGreaterThanZero())
+    Known.knownNot(fcPosInf);
   if (Mul.NeverExactNegInf && Mul.NeverNegNonZeroFinite &&
-      Addend.cannotBeOrderedLessThanZero()) {
-    Known.knownNot(KnownFPClass::OrderedLessThanZeroMask);
+      Addend.cannotBeOrderedLessThanZero())
+    Known.knownNot(fcNegInf);
+
+  if (Mul.NeverNegNonZeroFinite &&
+      Addend.isKnownNever(fcNegSubnormal | fcNegNormal)) {
+    Known.knownNot(fcNegSubnormal | fcNegNormal);
 
     // This can't underflow if one of the operands is known normal.
     if ((Mul.NeverExactPosZero && Mul.NeverExactNegZero &&
@@ -1256,9 +1264,9 @@ static KnownFPClass round_fma(const UnroundedFMul &Mul,
       Known.knownNot(fcZero | fcPosSubnormal);
   }
 
-  if (Mul.NeverExactPosInf && Mul.NeverPosNonZeroFinite &&
-      Addend.cannotBeOrderedGreaterThanZero()) {
-    Known.knownNot(KnownFPClass::OrderedGreaterThanZeroMask);
+  if (Mul.NeverPosNonZeroFinite &&
+      Addend.isKnownNever(fcPosSubnormal | fcPosNormal)) {
+    Known.knownNot(fcPosSubnormal | fcPosNormal);
 
     // This can't underflow if one of the operands is known normal.
     if ((Mul.NeverExactPosZero && Mul.NeverExactNegZero &&
@@ -1267,12 +1275,12 @@ static KnownFPClass round_fma(const UnroundedFMul &Mul,
       Known.knownNot(fcZero | fcNegSubnormal);
   }
 
-  if (Mul.NeverExactNegInf && Mul.NeverNegNonZeroFinite &&
-      Mul.NeverExactNegZero && Addend.isKnownNever(fcNegative))
+  if (Mul.NeverNegNonZeroFinite &&
+      Mul.NeverExactNegZero && Addend.isKnownNever(fcNegFinite))
     Known.knownNot(fcNegZero);
 
-  if (Mul.NeverExactPosInf && Mul.NeverPosNonZeroFinite &&
-      Mul.NeverExactPosZero && Addend.isKnownNever(fcPositive))
+  if (Mul.NeverPosNonZeroFinite &&
+      Mul.NeverExactPosZero && Addend.isKnownNever(fcPosFinite))
     Known.knownNot(fcPosZero);
 
   return KnownFPClass::applyOutputDenormalMode(Known, Mode);

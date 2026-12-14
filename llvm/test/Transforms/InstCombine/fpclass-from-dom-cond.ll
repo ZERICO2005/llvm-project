@@ -582,8 +582,7 @@ define i1 @issue246208_fmuladd(i32 %i) {
 ; CHECK:       t:
 ; CHECK-NEXT:    ret i1 true
 ; CHECK:       f:
-; CHECK-NEXT:    [[N:%.*]] = fcmp uno double [[X]], 0.000000e+00
-; CHECK-NEXT:    ret i1 [[N]]
+; CHECK-NEXT:    ret i1 true
 ;
 entry:
   %c = uitofp i32 %i to double
@@ -610,8 +609,7 @@ define i1 @issue246208_fma(i32 %i) {
 ; CHECK:       t:
 ; CHECK-NEXT:    ret i1 true
 ; CHECK:       f:
-; CHECK-NEXT:    [[N:%.*]] = fcmp uno double [[X]], 0.000000e+00
-; CHECK-NEXT:    ret i1 [[N]]
+; CHECK-NEXT:    ret i1 true
 ;
 entry:
   %c = uitofp i32 %i to double

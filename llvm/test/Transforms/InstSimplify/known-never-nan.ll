@@ -532,12 +532,12 @@ define i1 @isKnownNeverNaN_nofpclass_indirect_callsite(ptr %fptr) {
 define i1 @isKnownNeverNaN_invoke_callsite(ptr %ptr) personality i8 1 {
 ; CHECK-LABEL: @isKnownNeverNaN_invoke_callsite(
 ; CHECK-NEXT:    [[INVOKE:%.*]] = invoke nofpclass(nan) float [[PTR:%.*]]()
-; CHECK-NEXT:    to label [[NORMAL:%.*]] unwind label [[UNWIND:%.*]]
+; CHECK-NEXT:            to label [[NORMAL:%.*]] unwind label [[UNWIND:%.*]]
 ; CHECK:       normal:
 ; CHECK-NEXT:    ret i1 true
 ; CHECK:       unwind:
 ; CHECK-NEXT:    [[TMP1:%.*]] = landingpad ptr
-; CHECK-NEXT:    cleanup
+; CHECK-NEXT:            cleanup
 ; CHECK-NEXT:    resume ptr null
 ;
   %invoke = invoke nofpclass(nan) float %ptr() to label %normal unwind label %unwind
@@ -599,13 +599,10 @@ define i1 @issue63316_commute(i64 %arg) {
 }
 
 ; nofpclass(inf) on the result does not mean the operands are not infinite.
-; +0.0 * +inf is NaN, so the compare must not fold.
+; +0.0 * +inf is NaN, so the compare must not fold to false.
 define i1 @fma_ret_noinf_zero_times_inf(i32 %arg) {
 ; CHECK-LABEL: @fma_ret_noinf_zero_times_inf(
-; CHECK-NEXT:    [[UITOFP:%.*]] = uitofp i32 [[ARG:%.*]] to double
-; CHECK-NEXT:    [[FMA:%.*]] = call nofpclass(inf) double @llvm.fma.f64(double [[UITOFP]], double +inf, double +inf)
-; CHECK-NEXT:    [[FCMP:%.*]] = fcmp uno double [[FMA]], 0.000000e+00
-; CHECK-NEXT:    ret i1 [[FCMP]]
+; CHECK-NEXT:    ret i1 true
 ;
   %uitofp = uitofp i32 %arg to double
   %fma = call nofpclass(inf) double @llvm.fma.f64(double %uitofp, double +inf, double +inf)
@@ -615,10 +612,7 @@ define i1 @fma_ret_noinf_zero_times_inf(i32 %arg) {
 
 define i1 @fmuladd_ret_noinf_zero_times_inf(i32 %arg) {
 ; CHECK-LABEL: @fmuladd_ret_noinf_zero_times_inf(
-; CHECK-NEXT:    [[UITOFP:%.*]] = uitofp i32 [[ARG:%.*]] to double
-; CHECK-NEXT:    [[FMULADD:%.*]] = call nofpclass(inf) double @llvm.fmuladd.f64(double [[UITOFP]], double +inf, double +inf)
-; CHECK-NEXT:    [[FCMP:%.*]] = fcmp uno double [[FMULADD]], 0.000000e+00
-; CHECK-NEXT:    ret i1 [[FCMP]]
+; CHECK-NEXT:    ret i1 true
 ;
   %uitofp = uitofp i32 %arg to double
   %fmuladd = call nofpclass(inf) double @llvm.fmuladd.f64(double %uitofp, double +inf, double +inf)
