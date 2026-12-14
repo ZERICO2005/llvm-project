@@ -857,6 +857,26 @@ KnownFPClass KnownFPClass::fmul(const KnownFPClass &KnownLHS_,
   return applyOutputDenormalMode(Known, Mode);
 }
 
+KnownFPClass KnownFPClass::square(const KnownFPClass &KnownSrc_,
+                                  DenormalMode Mode, bool MayBeNSZ) {
+  KnownFPClass KnownSrc = applyInputDenormalMode(KnownSrc_, Mode);
+
+  KnownFPClass Known =
+      fmul(KnownSrc, KnownSrc, DenormalMode::getIEEE(), MayBeNSZ);
+
+  // 0.0 * inf and inf * 0.0 are impossible.
+  Known.propagateNonNaN(KnownSrc);
+
+  // X * X is always non-negative or a NaN.
+  Known.knownNot(fcNegSubnormal | fcNegNormal | fcNegInf);
+
+  // nsz may flip the sign of either zero operand, producing -0.0.
+  if (KnownSrc.isKnownNever(fcZero) || !MayBeNSZ)
+    Known.knownNot(fcNegZero);
+
+  return applyOutputDenormalMode(Known, Mode);
+}
+
 KnownFPClass KnownFPClass::neg_square(const KnownFPClass &KnownSrc_,
                                       DenormalMode Mode, bool MayBeNSZ) {
   // neg_square matches (-x) * x or x * (-x), not -(x * x). The latter differs
@@ -916,26 +936,6 @@ KnownFPClass KnownFPClass::fmul(const KnownFPClass &KnownLHS,
   }
 
   return Known;
-}
-
-KnownFPClass KnownFPClass::square(const KnownFPClass &KnownSrc_,
-                                  DenormalMode Mode, bool MayBeNSZ) {
-  KnownFPClass KnownSrc = applyInputDenormalMode(KnownSrc_, Mode);
-
-  KnownFPClass Known =
-      fmul(KnownSrc, KnownSrc, DenormalMode::getIEEE(), MayBeNSZ);
-
-  // 0.0 * inf and inf * 0.0 are impossible.
-  Known.propagateNonNaN(KnownSrc);
-
-  // X * X is always non-negative or a NaN.
-  Known.knownNot(fcNegSubnormal | fcNegNormal | fcNegInf);
-
-  // nsz may flip the sign of either zero operand, producing -0.0.
-  if (KnownSrc.isKnownNever(fcZero) || !MayBeNSZ)
-    Known.knownNot(fcNegZero);
-
-  return applyOutputDenormalMode(Known, Mode);
 }
 
 KnownFPClass KnownFPClass::fdiv(const KnownFPClass &KnownLHS_,
@@ -1172,19 +1172,6 @@ KnownFPClass KnownFPClass::fma(const KnownFPClass &KnownLHS_,
   return applyOutputDenormalMode(Known, Mode);
 }
 
-KnownFPClass KnownFPClass::fmuladd(const KnownFPClass &KnownLHS,
-                                   const KnownFPClass &KnownRHS,
-                                   const KnownFPClass &KnownAddend,
-                                   DenormalMode Mode, bool MayBeNSZ) {
-  // fmuladd can lower to either fma(x, y, z) or fadd(fmul(x, y), z). Compute
-  // the intersection of both possibilities.
-  KnownFPClass FMA = fma(KnownLHS, KnownRHS, KnownAddend, Mode, MayBeNSZ);
-  KnownFPClass MulAdd =
-      fadd(fmul(KnownLHS, KnownRHS, Mode, MayBeNSZ), KnownAddend,
-           RoundingMode::NearestTiesToEven, Mode, MayBeNSZ);
-  return FMA | MulAdd;
-}
-
 KnownFPClass KnownFPClass::fma_square(const KnownFPClass &KnownSquared_,
                                       const KnownFPClass &KnownAddend_,
                                       DenormalMode Mode, bool MayBeNSZ) {
@@ -1232,6 +1219,19 @@ KnownFPClass KnownFPClass::fma_neg_square(const KnownFPClass &KnownSquared_,
   Known.propagateNonSNaN(KnownSquared, KnownAddend);
 
   return applyOutputDenormalMode(Known, Mode);
+}
+
+KnownFPClass KnownFPClass::fmuladd(const KnownFPClass &KnownLHS,
+                                   const KnownFPClass &KnownRHS,
+                                   const KnownFPClass &KnownAddend,
+                                   DenormalMode Mode, bool MayBeNSZ) {
+  // fmuladd can lower to either fma(x, y, z) or fadd(fmul(x, y), z). Compute
+  // the union of both possibilities.
+  KnownFPClass FMA = fma(KnownLHS, KnownRHS, KnownAddend, Mode, MayBeNSZ);
+  KnownFPClass MulAdd =
+      fadd(fmul(KnownLHS, KnownRHS, Mode, MayBeNSZ), KnownAddend,
+           RoundingMode::NearestTiesToEven, Mode, MayBeNSZ);
+  return FMA | MulAdd;
 }
 
 KnownFPClass KnownFPClass::fmuladd_square(const KnownFPClass &KnownSquared,
