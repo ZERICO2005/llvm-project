@@ -1712,6 +1712,452 @@ define half @ret_fmuladd_same_arg__no_nan_ninf(half noundef nofpclass(nan ninf) 
 }
 
 ;-------------------------------------------------------------------------------
+; Rule out product overflowing.
+;-------------------------------------------------------------------------------
+
+define half @ret_fma__psub__pnorm__psub(half nofpclass(nan inf zero nsub norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1, half nofpclass(nan inf zero nsub norm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan ninf nzero nsub nnorm) half @ret_fma__psub__pnorm__psub(
+; CHECK-SAME: half nofpclass(nan inf zero nsub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]], half nofpclass(nan inf zero nsub norm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan ninf nzero nsub nnorm) half @llvm.fma.f16(half nofpclass(nan inf zero nsub norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]], half nofpclass(nan inf zero nsub norm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__psub__nnorm__psub(half nofpclass(nan inf zero nsub norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1, half nofpclass(nan inf zero nsub norm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fma__psub__nnorm__psub(
+; CHECK-SAME: half nofpclass(nan inf zero nsub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]], half nofpclass(nan inf zero nsub norm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fma.f16(half nofpclass(nan inf zero nsub norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]], half nofpclass(nan inf zero nsub norm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__nsub__pnorm__psub(half nofpclass(nan inf zero psub norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1, half nofpclass(nan inf zero nsub norm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fma__nsub__pnorm__psub(
+; CHECK-SAME: half nofpclass(nan inf zero psub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]], half nofpclass(nan inf zero nsub norm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fma.f16(half nofpclass(nan inf zero psub norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]], half nofpclass(nan inf zero nsub norm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__nsub__nnorm__psub(half nofpclass(nan inf zero psub norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1, half nofpclass(nan inf zero nsub norm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan ninf nzero nsub nnorm) half @ret_fma__nsub__nnorm__psub(
+; CHECK-SAME: half nofpclass(nan inf zero psub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]], half nofpclass(nan inf zero nsub norm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan ninf nzero nsub nnorm) half @llvm.fma.f16(half nofpclass(nan inf zero psub norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]], half nofpclass(nan inf zero nsub norm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__psub__pnorm__nsub(half nofpclass(nan inf zero nsub norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1, half nofpclass(nan inf zero psub norm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fma__psub__pnorm__nsub(
+; CHECK-SAME: half nofpclass(nan inf zero nsub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]], half nofpclass(nan inf zero psub norm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fma.f16(half nofpclass(nan inf zero nsub norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]], half nofpclass(nan inf zero psub norm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__psub__nnorm__nsub(half nofpclass(nan inf zero nsub norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1, half nofpclass(nan inf zero psub norm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan pinf pzero psub pnorm) half @ret_fma__psub__nnorm__nsub(
+; CHECK-SAME: half nofpclass(nan inf zero nsub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]], half nofpclass(nan inf zero psub norm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan pinf pzero psub pnorm) half @llvm.fma.f16(half nofpclass(nan inf zero nsub norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]], half nofpclass(nan inf zero psub norm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__nsub__pnorm__nsub(half nofpclass(nan inf zero psub norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1, half nofpclass(nan inf zero psub norm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan pinf pzero psub pnorm) half @ret_fma__nsub__pnorm__nsub(
+; CHECK-SAME: half nofpclass(nan inf zero psub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]], half nofpclass(nan inf zero psub norm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan pinf pzero psub pnorm) half @llvm.fma.f16(half nofpclass(nan inf zero psub norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]], half nofpclass(nan inf zero psub norm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__nsub__nnorm__nsub(half nofpclass(nan inf zero psub norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1, half nofpclass(nan inf zero psub norm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fma__nsub__nnorm__nsub(
+; CHECK-SAME: half nofpclass(nan inf zero psub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]], half nofpclass(nan inf zero psub norm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fma.f16(half nofpclass(nan inf zero psub norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]], half nofpclass(nan inf zero psub norm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__psub__pnorm__pnorm(half nofpclass(nan inf zero nsub norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1, half nofpclass(nan inf zero sub nnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan ninf zero sub nnorm) half @ret_fma__psub__pnorm__pnorm(
+; CHECK-SAME: half nofpclass(nan inf zero nsub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan ninf zero sub nnorm) half @llvm.fma.f16(half nofpclass(nan inf zero nsub norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]], half nofpclass(nan inf zero sub nnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__psub__nnorm__pnorm(half nofpclass(nan inf zero nsub norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1, half nofpclass(nan inf zero sub nnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fma__psub__nnorm__pnorm(
+; CHECK-SAME: half nofpclass(nan inf zero nsub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fma.f16(half nofpclass(nan inf zero nsub norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]], half nofpclass(nan inf zero sub nnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__nsub__pnorm__pnorm(half nofpclass(nan inf zero psub norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1, half nofpclass(nan inf zero sub nnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fma__nsub__pnorm__pnorm(
+; CHECK-SAME: half nofpclass(nan inf zero psub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fma.f16(half nofpclass(nan inf zero psub norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]], half nofpclass(nan inf zero sub nnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__nsub__nnorm__pnorm(half nofpclass(nan inf zero psub norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1, half nofpclass(nan inf zero sub nnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan ninf zero sub nnorm) half @ret_fma__nsub__nnorm__pnorm(
+; CHECK-SAME: half nofpclass(nan inf zero psub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan ninf zero sub nnorm) half @llvm.fma.f16(half nofpclass(nan inf zero psub norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]], half nofpclass(nan inf zero sub nnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__psub__pnorm__nnorm(half nofpclass(nan inf zero nsub norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1, half nofpclass(nan inf zero sub pnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fma__psub__pnorm__nnorm(
+; CHECK-SAME: half nofpclass(nan inf zero nsub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fma.f16(half nofpclass(nan inf zero nsub norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]], half nofpclass(nan inf zero sub pnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__psub__nnorm__nnorm(half nofpclass(nan inf zero nsub norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1, half nofpclass(nan inf zero sub pnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan pinf zero sub pnorm) half @ret_fma__psub__nnorm__nnorm(
+; CHECK-SAME: half nofpclass(nan inf zero nsub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan pinf zero sub pnorm) half @llvm.fma.f16(half nofpclass(nan inf zero nsub norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]], half nofpclass(nan inf zero sub pnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__nsub__pnorm__nnorm(half nofpclass(nan inf zero psub norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1, half nofpclass(nan inf zero sub pnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan pinf zero sub pnorm) half @ret_fma__nsub__pnorm__nnorm(
+; CHECK-SAME: half nofpclass(nan inf zero psub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan pinf zero sub pnorm) half @llvm.fma.f16(half nofpclass(nan inf zero psub norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]], half nofpclass(nan inf zero sub pnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__nsub__nnorm__nnorm(half nofpclass(nan inf zero psub norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1, half nofpclass(nan inf zero sub pnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fma__nsub__nnorm__nnorm(
+; CHECK-SAME: half nofpclass(nan inf zero psub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fma.f16(half nofpclass(nan inf zero psub norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]], half nofpclass(nan inf zero sub pnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fmuladd__psub__pnorm__pnorm(half nofpclass(nan inf zero nsub norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1, half nofpclass(nan inf zero sub nnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan ninf zero sub nnorm) half @ret_fmuladd__psub__pnorm__pnorm(
+; CHECK-SAME: half nofpclass(nan inf zero nsub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan ninf zero sub nnorm) half @llvm.fmuladd.f16(half nofpclass(nan inf zero nsub norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]], half nofpclass(nan inf zero sub nnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fmuladd.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fmuladd__psub__nnorm__pnorm(half nofpclass(nan inf zero nsub norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1, half nofpclass(nan inf zero sub nnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fmuladd__psub__nnorm__pnorm(
+; CHECK-SAME: half nofpclass(nan inf zero nsub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fmuladd.f16(half nofpclass(nan inf zero nsub norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]], half nofpclass(nan inf zero sub nnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fmuladd.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fmuladd__nsub__pnorm__pnorm(half nofpclass(nan inf zero psub norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1, half nofpclass(nan inf zero sub nnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fmuladd__nsub__pnorm__pnorm(
+; CHECK-SAME: half nofpclass(nan inf zero psub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fmuladd.f16(half nofpclass(nan inf zero psub norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]], half nofpclass(nan inf zero sub nnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fmuladd.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fmuladd__nsub__nnorm__pnorm(half nofpclass(nan inf zero psub norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1, half nofpclass(nan inf zero sub nnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan ninf zero sub nnorm) half @ret_fmuladd__nsub__nnorm__pnorm(
+; CHECK-SAME: half nofpclass(nan inf zero psub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan ninf zero sub nnorm) half @llvm.fmuladd.f16(half nofpclass(nan inf zero psub norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]], half nofpclass(nan inf zero sub nnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fmuladd.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fmuladd__psub__pnorm__nnorm(half nofpclass(nan inf zero nsub norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1, half nofpclass(nan inf zero sub pnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fmuladd__psub__pnorm__nnorm(
+; CHECK-SAME: half nofpclass(nan inf zero nsub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fmuladd.f16(half nofpclass(nan inf zero nsub norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]], half nofpclass(nan inf zero sub pnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fmuladd.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fmuladd__psub__nnorm__nnorm(half nofpclass(nan inf zero nsub norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1, half nofpclass(nan inf zero sub pnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan pinf zero sub pnorm) half @ret_fmuladd__psub__nnorm__nnorm(
+; CHECK-SAME: half nofpclass(nan inf zero nsub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan pinf zero sub pnorm) half @llvm.fmuladd.f16(half nofpclass(nan inf zero nsub norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]], half nofpclass(nan inf zero sub pnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fmuladd.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fmuladd__nsub__pnorm__nnorm(half nofpclass(nan inf zero psub norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1, half nofpclass(nan inf zero sub pnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan pinf zero sub pnorm) half @ret_fmuladd__nsub__pnorm__nnorm(
+; CHECK-SAME: half nofpclass(nan inf zero psub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan pinf zero sub pnorm) half @llvm.fmuladd.f16(half nofpclass(nan inf zero psub norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]], half nofpclass(nan inf zero sub pnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fmuladd.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fmuladd__nsub__nnorm__nnorm(half nofpclass(nan inf zero psub norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1, half nofpclass(nan inf zero sub pnorm) %arg2) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fmuladd__nsub__nnorm__nnorm(
+; CHECK-SAME: half nofpclass(nan inf zero psub norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fmuladd.f16(half nofpclass(nan inf zero psub norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]], half nofpclass(nan inf zero sub pnorm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fmuladd.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+;-------------------------------------------------------------------------------
+
+define half @ret_fma_square__sub__pnorm(half noundef nofpclass(nan inf zero norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1) {
+; CHECK-LABEL: define nofpclass(nan ninf zero sub nnorm) half @ret_fma_square__sub__pnorm(
+; CHECK-SAME: half noundef nofpclass(nan inf zero norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan ninf zero sub nnorm) half @llvm.fma.f16(half noundef nofpclass(nan inf zero norm) [[ARG0]], half noundef nofpclass(nan inf zero norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fma_neg_square__sub__pnorm(half noundef nofpclass(nan inf zero norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fma_neg_square__sub__pnorm(
+; CHECK-SAME: half noundef nofpclass(nan inf zero norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[NEG:%.*]] = fneg half [[ARG0]]
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fma.f16(half noundef [[NEG]], half noundef nofpclass(nan inf zero norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %neg = fneg half %arg0
+  %call = call half @llvm.fma.f16(half %neg, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fma_square__sub__psub(half noundef nofpclass(nan inf zero norm) %arg0, half nofpclass(nan inf zero nsub norm) %arg1) {
+; CHECK-LABEL: define nofpclass(nan ninf nzero nsub nnorm) half @ret_fma_square__sub__psub(
+; CHECK-SAME: half noundef nofpclass(nan inf zero norm) [[ARG0:%.*]], half nofpclass(nan inf zero nsub norm) [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan ninf nzero nsub nnorm) half @llvm.fma.f16(half noundef nofpclass(nan inf zero norm) [[ARG0]], half noundef nofpclass(nan inf zero norm) [[ARG0]], half nofpclass(nan inf zero nsub norm) [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fma_neg_square__sub__psub(half noundef nofpclass(nan inf zero norm) %arg0, half nofpclass(nan inf zero nsub norm) %arg1) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fma_neg_square__sub__psub(
+; CHECK-SAME: half noundef nofpclass(nan inf zero norm) [[ARG0:%.*]], half nofpclass(nan inf zero nsub norm) [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[NEG:%.*]] = fneg half [[ARG0]]
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fma.f16(half noundef [[NEG]], half noundef nofpclass(nan inf zero norm) [[ARG0]], half nofpclass(nan inf zero nsub norm) [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %neg = fneg half %arg0
+  %call = call half @llvm.fma.f16(half %neg, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fma_square__sub__nsub(half noundef nofpclass(nan inf zero norm) %arg0, half nofpclass(nan inf zero psub norm) %arg1) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fma_square__sub__nsub(
+; CHECK-SAME: half noundef nofpclass(nan inf zero norm) [[ARG0:%.*]], half nofpclass(nan inf zero psub norm) [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fma.f16(half noundef nofpclass(nan inf zero norm) [[ARG0]], half noundef nofpclass(nan inf zero norm) [[ARG0]], half nofpclass(nan inf zero psub norm) [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fma_neg_square__sub__nsub(half noundef nofpclass(nan inf zero norm) %arg0, half nofpclass(nan inf zero psub norm) %arg1) {
+; CHECK-LABEL: define nofpclass(nan pinf pzero psub pnorm) half @ret_fma_neg_square__sub__nsub(
+; CHECK-SAME: half noundef nofpclass(nan inf zero norm) [[ARG0:%.*]], half nofpclass(nan inf zero psub norm) [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[NEG:%.*]] = fneg half [[ARG0]]
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan pinf pzero psub pnorm) half @llvm.fma.f16(half noundef [[NEG]], half noundef nofpclass(nan inf zero norm) [[ARG0]], half nofpclass(nan inf zero psub norm) [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %neg = fneg half %arg0
+  %call = call half @llvm.fma.f16(half %neg, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fma_square__sub__nnorm(half noundef nofpclass(nan inf zero norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fma_square__sub__nnorm(
+; CHECK-SAME: half noundef nofpclass(nan inf zero norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fma.f16(half noundef nofpclass(nan inf zero norm) [[ARG0]], half noundef nofpclass(nan inf zero norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fma_neg_square__sub__nnorm(half noundef nofpclass(nan inf zero norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1) {
+; CHECK-LABEL: define nofpclass(nan pinf zero sub pnorm) half @ret_fma_neg_square__sub__nnorm(
+; CHECK-SAME: half noundef nofpclass(nan inf zero norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[NEG:%.*]] = fneg half [[ARG0]]
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan pinf zero sub pnorm) half @llvm.fma.f16(half noundef [[NEG]], half noundef nofpclass(nan inf zero norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %neg = fneg half %arg0
+  %call = call half @llvm.fma.f16(half %neg, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fmuladd_square__sub__pnorm(half noundef nofpclass(nan inf zero norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1) {
+; CHECK-LABEL: define nofpclass(nan ninf zero sub nnorm) half @ret_fmuladd_square__sub__pnorm(
+; CHECK-SAME: half noundef nofpclass(nan inf zero norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan ninf zero sub nnorm) half @llvm.fmuladd.f16(half noundef nofpclass(nan inf zero norm) [[ARG0]], half noundef nofpclass(nan inf zero norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fmuladd.f16(half %arg0, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fmuladd_neg_square__sub__pnorm(half noundef nofpclass(nan inf zero norm) %arg0, half nofpclass(nan inf zero sub nnorm) %arg1) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fmuladd_neg_square__sub__pnorm(
+; CHECK-SAME: half noundef nofpclass(nan inf zero norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub nnorm) [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[NEG:%.*]] = fneg half [[ARG0]]
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fmuladd.f16(half noundef [[NEG]], half noundef nofpclass(nan inf zero norm) [[ARG0]], half nofpclass(nan inf zero sub nnorm) [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %neg = fneg half %arg0
+  %call = call half @llvm.fmuladd.f16(half %neg, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fmuladd_square__sub__nnorm(half noundef nofpclass(nan inf zero norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1) {
+; CHECK-LABEL: define nofpclass(nan) half @ret_fmuladd_square__sub__nnorm(
+; CHECK-SAME: half noundef nofpclass(nan inf zero norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan) half @llvm.fmuladd.f16(half noundef nofpclass(nan inf zero norm) [[ARG0]], half noundef nofpclass(nan inf zero norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fmuladd.f16(half %arg0, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fmuladd_neg_square__sub__nnorm(half noundef nofpclass(nan inf zero norm) %arg0, half nofpclass(nan inf zero sub pnorm) %arg1) {
+; CHECK-LABEL: define nofpclass(nan pinf zero sub pnorm) half @ret_fmuladd_neg_square__sub__nnorm(
+; CHECK-SAME: half noundef nofpclass(nan inf zero norm) [[ARG0:%.*]], half nofpclass(nan inf zero sub pnorm) [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[NEG:%.*]] = fneg half [[ARG0]]
+; CHECK-NEXT:    [[CALL:%.*]] = call nofpclass(nan pinf zero sub pnorm) half @llvm.fmuladd.f16(half noundef [[NEG]], half noundef nofpclass(nan inf zero norm) [[ARG0]], half nofpclass(nan inf zero sub pnorm) [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %neg = fneg half %arg0
+  %call = call half @llvm.fmuladd.f16(half %neg, half %arg0, half %arg1)
+  ret half %call
+}
+
+;-------------------------------------------------------------------------------
+; Rule out infinity in special cases.
+;-------------------------------------------------------------------------------
+
+define half @ret_fma__no_inf__no_inf__nan_pinf(half nofpclass(inf) %arg0, half nofpclass(inf) %arg1, half nofpclass(ninf zero sub norm) %arg2) {
+; CHECK-LABEL: define half @ret_fma__no_inf__no_inf__nan_pinf(
+; CHECK-SAME: half nofpclass(inf) [[ARG0:%.*]], half nofpclass(inf) [[ARG1:%.*]], half nofpclass(ninf zero sub norm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call half @llvm.fma.f16(half nofpclass(inf) [[ARG0]], half nofpclass(inf) [[ARG1]], half nofpclass(ninf zero sub norm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma__no_inf__no_inf__nan_ninf(half nofpclass(inf) %arg0, half nofpclass(inf) %arg1, half nofpclass(pinf zero sub norm) %arg2) {
+; CHECK-LABEL: define half @ret_fma__no_inf__no_inf__nan_ninf(
+; CHECK-SAME: half nofpclass(inf) [[ARG0:%.*]], half nofpclass(inf) [[ARG1:%.*]], half nofpclass(pinf zero sub norm) [[ARG2:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call half @llvm.fma.f16(half nofpclass(inf) [[ARG0]], half nofpclass(inf) [[ARG1]], half nofpclass(pinf zero sub norm) [[ARG2]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg1, half %arg2)
+  ret half %call
+}
+
+define half @ret_fma_square__nan_inf__any(half noundef nofpclass(zero sub norm) %arg0, half %arg1) {
+; CHECK-LABEL: define half @ret_fma_square__nan_inf__any(
+; CHECK-SAME: half noundef nofpclass(zero sub norm) [[ARG0:%.*]], half [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call half @llvm.fma.f16(half noundef nofpclass(zero sub norm) [[ARG0]], half noundef nofpclass(zero sub norm) [[ARG0]], half [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fma.f16(half %arg0, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fma_neg_square__nan_inf__any(half noundef nofpclass(zero sub norm) %arg0, half %arg1) {
+; CHECK-LABEL: define half @ret_fma_neg_square__nan_inf__any(
+; CHECK-SAME: half noundef nofpclass(zero sub norm) [[ARG0:%.*]], half [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[NEG:%.*]] = fneg half [[ARG0]]
+; CHECK-NEXT:    [[CALL:%.*]] = call half @llvm.fma.f16(half noundef [[NEG]], half noundef nofpclass(zero sub norm) [[ARG0]], half [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %neg = fneg half %arg0
+  %call = call half @llvm.fma.f16(half %neg, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fmuladd_square__nan_inf__any(half noundef nofpclass(zero sub norm) %arg0, half %arg1) {
+; CHECK-LABEL: define half @ret_fmuladd_square__nan_inf__any(
+; CHECK-SAME: half noundef nofpclass(zero sub norm) [[ARG0:%.*]], half [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[CALL:%.*]] = call half @llvm.fmuladd.f16(half noundef nofpclass(zero sub norm) [[ARG0]], half noundef nofpclass(zero sub norm) [[ARG0]], half [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %call = call half @llvm.fmuladd.f16(half %arg0, half %arg0, half %arg1)
+  ret half %call
+}
+
+define half @ret_fmuladd_neg_square__nan_inf__any(half noundef nofpclass(zero sub norm) %arg0, half %arg1) {
+; CHECK-LABEL: define half @ret_fmuladd_neg_square__nan_inf__any(
+; CHECK-SAME: half noundef nofpclass(zero sub norm) [[ARG0:%.*]], half [[ARG1:%.*]]) #[[ATTR0]] {
+; CHECK-NEXT:    [[NEG:%.*]] = fneg half [[ARG0]]
+; CHECK-NEXT:    [[CALL:%.*]] = call half @llvm.fmuladd.f16(half noundef [[NEG]], half noundef nofpclass(zero sub norm) [[ARG0]], half [[ARG1]]) #[[ATTR11]]
+; CHECK-NEXT:    ret half [[CALL]]
+;
+  %neg = fneg half %arg0
+  %call = call half @llvm.fmuladd.f16(half %neg, half %arg0, half %arg1)
+  ret half %call
+}
+
+;-------------------------------------------------------------------------------
 
 define float @ret_fma_neg_square_f32(float noundef %x, float nofpclass(nan pinf pnorm psub) %y) {
 ; CHECK-LABEL: define nofpclass(pinf psub pnorm) float @ret_fma_neg_square_f32(
