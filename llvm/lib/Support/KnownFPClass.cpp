@@ -1246,12 +1246,18 @@ static KnownFPClass round_fma(const UnroundedFMul &Mul,
     Known.knownNot(fcNan);
 
   // Rule out infinity.
-  if (Mul.NeverExactPosInf && Mul.NeverPosNonZeroFinite &&
-      Addend.cannotBeOrderedGreaterThanZero())
-    Known.knownNot(fcPosInf);
-  if (Mul.NeverExactNegInf && Mul.NeverNegNonZeroFinite &&
-      Addend.cannotBeOrderedLessThanZero())
-    Known.knownNot(fcNegInf);
+  if (Mul.NeverExactPosInf && Mul.NeverPosOverflow &&
+      Addend.isKnownNever(fcPosInf)) {
+    if (Mul.NeverPosNonZeroFinite ||
+        Addend.isKnownNever(fcPosSubnormal | fcPosNormal))
+      Known.knownNot(fcPosInf);
+  }
+  if (Mul.NeverExactNegInf && Mul.NeverNegOverflow &&
+      Addend.isKnownNever(fcNegInf)) {
+    if (Mul.NeverNegNonZeroFinite ||
+        Addend.isKnownNever(fcNegSubnormal | fcNegNormal))
+      Known.knownNot(fcNegInf);
+  }
 
   if (Mul.NeverNegNonZeroFinite &&
       Addend.isKnownNever(fcNegSubnormal | fcNegNormal)) {
