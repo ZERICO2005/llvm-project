@@ -890,14 +890,14 @@ UnroundedFMul UnroundedFMul::compute(const KnownFPClass &LHS_,
       (RHS.isKnownNever(fcNegZero) || LHS.isKnownNever(fcPosFinite));
 
   // Approximate conditions for ruling out overflow.
-  Mul.NeverPosOverflow = (LHS.isKnownNever(fcPosSubnormal | fcPosNormal) ||
-                          RHS.isKnownNever(fcPosSubnormal | fcPosNormal)) &&
-                         (LHS.isKnownNever(fcNegSubnormal | fcNegNormal) ||
-                          RHS.isKnownNever(fcNegSubnormal | fcNegNormal));
-  Mul.NeverNegOverflow = (LHS.isKnownNever(fcPosSubnormal | fcPosNormal) ||
-                          RHS.isKnownNever(fcNegSubnormal | fcNegNormal)) &&
-                         (LHS.isKnownNever(fcNegSubnormal | fcNegNormal) ||
-                          RHS.isKnownNever(fcPosSubnormal | fcPosNormal));
+  Mul.NeverPosOverflow = (LHS.isKnownNever(fcPosNormal) ||
+                          RHS.isKnownNever(fcPosNormal)) &&
+                         (LHS.isKnownNever(fcNegNormal) ||
+                          RHS.isKnownNever(fcNegNormal));
+  Mul.NeverNegOverflow = (LHS.isKnownNever(fcPosNormal) ||
+                          RHS.isKnownNever(fcNegNormal)) &&
+                         (LHS.isKnownNever(fcNegNormal) ||
+                          RHS.isKnownNever(fcPosNormal));
 
   // Approximate conditions for ruling out underflow.
   Mul.NeverPosUnderflow = (LHS.isKnownNever(fcPosSubnormal | fcPosNormal) ||
@@ -949,7 +949,7 @@ UnroundedFMul UnroundedFMul::computeSquare(const KnownFPClass &Src_,
   Mul.NeverExactPosZero = Src.isKnownNever(fcZero);
 
   // Approximate conditions for ruling out overflow and underflow.
-  Mul.NeverPosOverflow = Src.isKnownNever(fcSubnormal | fcNormal);
+  Mul.NeverPosOverflow = Src.isKnownNever(fcNormal);
   Mul.NeverPosUnderflow = Src.isKnownNever(fcSubnormal | fcNormal);
 
   // Normal and subnormal results require a non-zero finite operand.
@@ -987,7 +987,7 @@ UnroundedFMul UnroundedFMul::computeNegSquare(const KnownFPClass &Src_,
   Mul.NeverExactNegZero = Src.isKnownNever(fcZero);
 
   // Approximate conditions for ruling out overflow and underflow.
-  Mul.NeverNegOverflow = Src.isKnownNever(fcSubnormal | fcNormal);
+  Mul.NeverNegOverflow = Src.isKnownNever(fcNormal);
   Mul.NeverNegUnderflow = Src.isKnownNever(fcSubnormal | fcNormal);
 
   // Normal and subnormal results require a non-zero finite operand.
